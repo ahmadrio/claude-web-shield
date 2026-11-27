@@ -1,0 +1,12 @@
+# Tidak pernah diblokir di level mana pun (mesin pencari & preview link).
+# Dicocokkan persis (tidak peka huruf besar/kecil), jadi "Applebot-Extended" tetap diblokir.
+Applebot
+facebookexternalhit
+Googlebot
+Bingbot
+Twitterbot
+LinkedInBot
+Slackbot
+WhatsApp
+TelegramBot
+Discordbot

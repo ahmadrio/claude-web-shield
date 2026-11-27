@@ -1,0 +1,12 @@
+{
+  "name": "web-shield",
+  "description": "Standar keamanan web (secure coding + audit) dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning) untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT",
+  "keywords": ["security", "owasp", "laravel", "nextjs", "react", "anti-scraping", "ai-bots"]
+}

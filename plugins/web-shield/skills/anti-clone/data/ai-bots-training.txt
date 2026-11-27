@@ -1,0 +1,45 @@
+# Level "training": crawler yang mengumpulkan data untuk melatih model AI.
+# Memblokir ini TIDAK menghapus situs dari Google/Bing atau AI search.
+GPTBot
+ClaudeBot
+anthropic-ai
+Claude-Web
+CCBot
+Google-Extended
+Google-CloudVertexBot
+CloudVertexBot
+GoogleOther
+GoogleOther-Image
+GoogleOther-Video
+Applebot-Extended
+Meta-ExternalAgent
+FacebookBot
+Bytespider
+TikTokSpider
+Amazonbot
+cohere-ai
+cohere-training-data-crawler
+Diffbot
+AI2Bot
+Ai2Bot-Dolma
+omgili
+omgilibot
+Webzio-Extended
+ImagesiftBot
+img2dataset
+laion-huggingface-processor
+LAIONDownloader
+PanguBot
+Timpibot
+MistralAI-Training
+DeepSeekBot
+ChatGLM-Spider
+QwenBot
+SBIntuitionsBot
+Kangaroo Bot
+Cotoyogi
+FriendlyCrawler
+ICC-Crawler
+Brightbot
+YandexAdditional
+YandexAdditionalBot

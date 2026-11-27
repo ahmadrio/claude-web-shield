@@ -1,0 +1,47 @@
+# Ditambahkan di level "clone": agen AI, AI coding tools, dan alat scraping yang
+# membuka halaman atas perintah orang (mis. "tiru website ini").
+ChatGPT-User
+ChatGPT Agent
+Operator
+Claude-User
+Claude-Agent
+Claude-Code
+Perplexity-User
+Google-Agent
+GoogleAgent-Mariner
+GoogleAgent-URLContext
+Google-Gemini-CLI
+Gemini-Deep-Research
+Google-NotebookLM
+NotebookLM
+Meta-ExternalFetcher
+MistralAI-User
+Kimi-User
+Kimi-Agent
+Manus-User
+Liner-User
+Shap-User
+Amzn-User
+DuckAssistBot
+Diffbot-User
+ExaUser
+Devin
+Cursor
+Codex
+opencode
+qodercli
+Trae
+NovaAct
+MiniMaxAgent
+TwinAgent
+FirecrawlAgent
+Crawl4AI
+ApifyBot
+ApifyWebsiteContentCrawler
+Scrapy
+TavilyBot
+LinkupBot
+Lightpanda
+CloudflareBrowserRenderingCrawler
+Mozilla-Tabstack
+GeistHaus-PageFetcher

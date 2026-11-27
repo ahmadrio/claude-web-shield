@@ -1,0 +1,15 @@
+{
+  "name": "pace-tools",
+  "description": "Plugin Claude Code milik Ahmad Rio (Pace)",
+  "owner": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "plugins": [
+    {
+      "name": "web-shield",
+      "source": "./plugins/web-shield",
+      "description": "Standar keamanan web + anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx"
+    }
+  ]
+}
