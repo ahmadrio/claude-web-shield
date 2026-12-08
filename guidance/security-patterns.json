@@ -1,0 +1,303 @@
+{
+  "patterns": [
+    {
+      "rule_name": "web_shield_hardcoded_secret_prefix",
+      "substrings": [
+        "AKIA",
+        "sk_live_",
+        "ghp_",
+        "github_pat_",
+        "sk-ant-api",
+        "Mid-server-",
+        "-----BEGIN RSA PRIVATE KEY",
+        "-----BEGIN PRIVATE KEY",
+        "-----BEGIN OPENSSH PRIVATE KEY"
+      ],
+      "reminder": "Prefix kunci/secret asli (AWS, Stripe live, GitHub, Anthropic, Midtrans, private key) ditulis di file. Pindahkan ke env server, rotasi kunci kalau sudah pernah ter-commit."
+    },
+    {
+      "rule_name": "web_shield_public_env_secret",
+      "regex": "(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*(SECRET|PRIVATE|SERVER_KEY|SERVICE_ROLE|PASSWORD|OPENAI|ANTHROPIC|GEMINI|GROQ|DEEPSEEK)",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.vue",
+        "**/*.svelte",
+        "**/.env*"
+      ],
+      "reminder": "Variabel NEXT_PUBLIC_/VITE_/REACT_APP_/EXPO_PUBLIC_ ikut ke bundle browser dan bisa dibaca siapa pun. Secret, service-role key, server key, dan API key LLM wajib hanya di server."
+    },
+    {
+      "rule_name": "web_shield_llm_key_in_browser",
+      "substrings": [
+        "dangerouslyAllowBrowser"
+      ],
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.vue",
+        "**/*.svelte"
+      ],
+      "reminder": "dangerouslyAllowBrowser membuat API key LLM terkirim ke browser. Panggil API LLM dari server/route handler dengan rate limit per user."
+    },
+    {
+      "rule_name": "web_shield_laravel_request_all",
+      "regex": "(create|update|fill|forceFill|insert|updateOrCreate|firstOrCreate)\\(\\s*\\$request->all\\(\\)",
+      "paths": [
+        "**/*.php"
+      ],
+      "reminder": "Mass assignment: $request->all() memasukkan semua field dari client (termasuk role, user_id, price). Pakai $request->validated() atau ->only([...]) dan set field sensitif manual di server."
+    },
+    {
+      "rule_name": "web_shield_laravel_guarded_empty",
+      "regex": "\\$guarded\\s*=\\s*\\[\\s*\\]",
+      "paths": [
+        "**/*.php"
+      ],
+      "reminder": "$guarded = [] membuat semua kolom bisa diisi massal. Pakai $fillable eksplisit tanpa field sensitif (role, is_admin, user_id, price, balance, status)."
+    },
+    {
+      "rule_name": "web_shield_laravel_raw_sql",
+      "regex": "(DB::raw|whereRaw|orWhereRaw|selectRaw|orderByRaw|havingRaw|groupByRaw|DB::select|DB::statement|DB::unprepared)\\(\\s*\\\"[^\\\"]*\\$",
+      "paths": [
+        "**/*.php"
+      ],
+      "reminder": "Raw SQL dengan variabel di dalam string (SQL injection). Pakai binding: whereRaw('kolom > ?', [$nilai]). Nama kolom untuk orderBy lewat whitelist."
+    },
+    {
+      "rule_name": "web_shield_laravel_unscoped_find",
+      "regex": "::(find|findOrFail|findMany|firstWhere)\\(\\s*\\$(id|request|[a-zA-Z]*Id\\b)",
+      "paths": [
+        "**/Http/Controllers/**",
+        "**/Livewire/**",
+        "**/Actions/**"
+      ],
+      "reminder": "Model::find/findOrFail dengan ID dari request: pastikan resource dicek kepemilikannya (Policy, Gate::authorize, atau $request->user()->relasi()->findOrFail($id)). Tanpa itu, user bisa mengakses data user lain dengan mengganti ID (BOLA/IDOR)."
+    },
+    {
+      "rule_name": "web_shield_laravel_paginate_input",
+      "regex": "->(paginate|simplePaginate|cursorPaginate|take|limit)\\(\\s*\\$request",
+      "paths": [
+        "**/*.php"
+      ],
+      "reminder": "paginate() dengan angka dari request: batasi maksimum, mis. min((int) $request->integer('per_page', 15), 100), agar data tidak bisa di-dump sekaligus."
+    },
+    {
+      "rule_name": "web_shield_laravel_authorize_true",
+      "regex": "function\\s+authorize\\(\\)\\s*(:\\s*bool\\s*)?\\{\\s*return\\s+true;",
+      "paths": [
+        "**/Requests/**"
+      ],
+      "reminder": "FormRequest::authorize() mengembalikan true tanpa cek. Kalau request ini menyentuh resource milik user, cek izin di sini atau lewat Policy di controller."
+    },
+    {
+      "rule_name": "web_shield_laravel_unescaped_blade",
+      "substrings": [
+        "{!!"
+      ],
+      "paths": [
+        "**/*.blade.php"
+      ],
+      "reminder": "{!! !!} mencetak HTML tanpa escape. Hanya untuk HTML yang sudah disanitasi (mis. clean() dari mews/purifier)."
+    },
+    {
+      "rule_name": "web_shield_php_unserialize",
+      "regex": "unserialize\\s*\\(",
+      "paths": [
+        "**/*.php"
+      ],
+      "reminder": "unserialize() pada data yang bisa dikendalikan user berarti object injection/RCE. Pakai json_decode."
+    },
+    {
+      "rule_name": "web_shield_csrf_exception",
+      "regex": "validateCsrfTokens\\(\\s*except|withoutMiddleware\\([^)]*Csrf",
+      "paths": [
+        "**/*.php"
+      ],
+      "reminder": "Pengecualian CSRF hanya untuk webhook yang signature-nya diverifikasi dengan hash_equals."
+    },
+    {
+      "rule_name": "web_shield_go_sql_sprintf",
+      "regex": "fmt\\.Sprintf\\(\\s*\\\"(?i:select|insert|update|delete|with)\\b",
+      "paths": [
+        "**/*.go"
+      ],
+      "reminder": "SQL dirakit dengan fmt.Sprintf (SQL injection). Pakai placeholder: db.QueryContext(ctx, \"... WHERE id = $1\", id). Kolom ORDER BY lewat map whitelist."
+    },
+    {
+      "rule_name": "web_shield_go_insecure_tls",
+      "substrings": [
+        "InsecureSkipVerify: true",
+        "InsecureSkipVerify:true"
+      ],
+      "paths": [
+        "**/*.go"
+      ],
+      "reminder": "InsecureSkipVerify: true mematikan verifikasi TLS (rawan MITM). Hapus, atau pasang RootCAs yang benar."
+    },
+    {
+      "rule_name": "web_shield_go_shell",
+      "regex": "exec\\.Command(Context)?\\([^)]*\\\"(sh|bash)\\\"\\s*,\\s*\\\"-c\\\"",
+      "paths": [
+        "**/*.go"
+      ],
+      "reminder": "exec.Command lewat sh -c dengan input bisa jadi command injection. Pakai exec.Command(\"prog\", arg1, arg2) dengan argumen terpisah."
+    },
+    {
+      "rule_name": "web_shield_go_text_template",
+      "substrings": [
+        "\"text/template\""
+      ],
+      "paths": [
+        "**/*.go"
+      ],
+      "reminder": "text/template tidak meng-escape HTML. Untuk output HTML pakai html/template."
+    },
+    {
+      "rule_name": "web_shield_go_server_timeout",
+      "regex": "http\\.ListenAndServe(TLS)?\\(",
+      "paths": [
+        "**/*.go"
+      ],
+      "reminder": "http.ListenAndServe tanpa timeout rawan Slowloris. Pakai http.Server{ReadHeaderTimeout, ReadTimeout, WriteTimeout, IdleTimeout} dan http.MaxBytesReader untuk body."
+    },
+    {
+      "rule_name": "web_shield_node_tls_off",
+      "substrings": [
+        "rejectUnauthorized: false",
+        "rejectUnauthorized:false",
+        "NODE_TLS_REJECT_UNAUTHORIZED"
+      ],
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/.env*",
+        "**/*.yml",
+        "**/*.yaml"
+      ],
+      "reminder": "Verifikasi TLS dimatikan (rejectUnauthorized: false / NODE_TLS_REJECT_UNAUTHORIZED=0). Rawan MITM, hapus."
+    },
+    {
+      "rule_name": "web_shield_prisma_unsafe",
+      "substrings": [
+        "$queryRawUnsafe",
+        "$executeRawUnsafe",
+        "Prisma.raw("
+      ],
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "reminder": "$queryRawUnsafe/$executeRawUnsafe/Prisma.raw dengan input user = SQL injection. Pakai tagged template $queryRaw`...${nilai}`."
+    },
+    {
+      "rule_name": "web_shield_cors_loose",
+      "regex": "origin\\s*:\\s*(true\\b|['\\\"]\\*['\\\"])",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "reminder": "CORS origin '*' atau origin: true (memantulkan origin apa pun). Dengan credentials, situs lain bisa membaca data user. Pakai daftar origin eksplisit."
+    },
+    {
+      "rule_name": "web_shield_jwt_weak",
+      "regex": "jwt\\.decode\\(|ignoreExpiration\\s*:\\s*true|algorithms\\s*:\\s*\\[[^\\]]*['\\\"]none['\\\"]",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "reminder": "JWT: jangan decode tanpa verify, kunci algorithms (tolak 'none'), jangan ignoreExpiration. Pakai jwt.verify(token, secret, { algorithms: ['HS256'] })."
+    },
+    {
+      "rule_name": "web_shield_node_shell_template",
+      "regex": "(exec|execSync)\\(\\s*`[^`]*\\$\\{",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "reminder": "exec/execSync dengan template literal berisi variabel = command injection. Pakai execFile('prog', [arg1, arg2])."
+    },
+    {
+      "rule_name": "web_shield_token_localstorage",
+      "regex": "localStorage\\.setItem\\(\\s*['\\\"`][^'\\\"`]*(?i:token|jwt|auth)",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.vue",
+        "**/*.svelte"
+      ],
+      "reminder": "Token auth di localStorage bisa dicuri lewat XSS. Utamakan cookie HttpOnly Secure SameSite dari server."
+    },
+    {
+      "rule_name": "web_shield_graphql_introspection",
+      "regex": "introspection\\s*:\\s*true|playground\\s*:\\s*true",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "reminder": "GraphQL introspection/playground aktif. Matikan di production, dan pasang batas depth/complexity serta batching."
+    },
+    {
+      "rule_name": "web_shield_docker_db_port",
+      "regex": "(?m)^\\s*-\\s*[\\\"']?(0\\.0\\.0\\.0:)?\\d+:(5432|3306|6379|27017|9200|11211)[\\\"']?\\s*$",
+      "paths": [
+        "**/docker-compose*.yml",
+        "**/docker-compose*.yaml",
+        "**/compose*.yml",
+        "**/compose*.yaml"
+      ],
+      "reminder": "Port database/cache di-publish ke semua interface. Docker melewati UFW, jadi port ini terbuka ke internet. Hapus ports atau ikat ke 127.0.0.1."
+    },
+    {
+      "rule_name": "web_shield_llm_output_html",
+      "regex": "(dangerouslySetInnerHTML|v-html|innerHTML\\s*=)[^\\n]{0,80}(?i:completion|response\\.content|message\\.content|llm|aiResponse|answer)",
+      "paths": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.vue",
+        "**/*.svelte"
+      ],
+      "reminder": "Output LLM dirender sebagai HTML. Output model adalah input tidak tepercaya (bisa membawa prompt injection/XSS): render sebagai teks/markdown tersanitasi."
+    }
+  ]
+}

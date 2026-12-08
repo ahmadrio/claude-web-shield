@@ -73,13 +73,15 @@ echo "Mesin: $([ "$HAS_RG" -eq 1 ] && echo ripgrep || echo grep) · batas $MAX b
 
 # ---------- Secret ----------
 rule KRITIS "Private key di dalam proyek" - '-----BEGIN [A-Z ]*PRIVATE KEY-----'
-rule KRITIS "Token/kunci cloud ter-hardcode (AWS, GitHub, Stripe live, Slack, Google, Midtrans)" - \
-  '(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|sk_live_[0-9A-Za-z]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|(SB-)?Mid-server-[A-Za-z0-9_-]{10,})'
+rule KRITIS "Token/kunci ter-hardcode (AWS, GitHub, Stripe live, Slack, Google, Midtrans, Anthropic, OpenAI)" - \
+  '(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|sk_live_[0-9A-Za-z]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|(SB-)?Mid-server-[A-Za-z0-9_-]{10,}|sk-ant-api[0-9]{2}-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,})'
 rule SEDANG "Kemungkinan secret ter-hardcode (password/secret/token/api_key berisi string)" i \
   '(api[_-]?key|secret|passwd|password|access[_-]?token|auth[_-]?token)["'"'"']?[[:space:]]*[:=]>?[[:space:]]*["'"'"'][^"'"'"'[:space:]$]{12,}["'"'"']' \
   "$PHP" "$JS" "$JSX" "$TS" "$TSX" "$MJS" "$CJS" '*.go' '*.py' '*.yml' '*.yaml' '*.json'
 rule KRITIS "Secret di variabel publik frontend (ikut ke browser)" - \
-  '(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*(SECRET|PRIVATE|SERVER_KEY|SERVICE_ROLE|PASSWORD)'
+  '(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*(SECRET|PRIVATE|SERVER_KEY|SERVICE_ROLE|PASSWORD|OPENAI|ANTHROPIC|GEMINI|GROQ|DEEPSEEK)'
+rule KRITIS "API key LLM dipakai langsung dari browser (dangerouslyAllowBrowser)" - 'dangerouslyAllowBrowser[[:space:]]*:[[:space:]]*true' \
+  "$JS" "$JSX" "$TS" "$TSX" "$MJS" "$VUE" "$SVELTE"
 
 # .env yang ikut di-commit / mode debug
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -88,7 +90,7 @@ fi
 ENVS="$(find "$ROOT" -maxdepth 3 \( -name node_modules -o -name vendor -o -name .git \) -prune -o -type f -name '.env*' -print 2>/dev/null)"
 if [ -n "$ENVS" ]; then
   # shellcheck disable=SC2086
-  report KRITIS "Secret di variabel publik frontend (file .env)" "$(grep -Hn -E '^(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*(SECRET|PRIVATE|SERVER_KEY|SERVICE_ROLE|PASSWORD)' $ENVS 2>/dev/null)"
+  report KRITIS "Secret di variabel publik frontend (file .env)" "$(grep -Hn -E '^(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*(SECRET|PRIVATE|SERVER_KEY|SERVICE_ROLE|PASSWORD|OPENAI|ANTHROPIC|GEMINI|GROQ|DEEPSEEK)' $ENVS 2>/dev/null)"
   # shellcheck disable=SC2086
   report RENDAH "APP_DEBUG=true di file .env (wajib false di production)" "$(grep -Hn -E '^APP_DEBUG=(true|1)' $ENVS 2>/dev/null | grep -v '\.example:')"
 fi

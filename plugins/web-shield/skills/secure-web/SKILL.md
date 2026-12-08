@@ -8,10 +8,19 @@ argument-hint: "[audit] [folder-atau-url]"
 
 Standar ini berlaku otomatis. Tujuannya: tidak ada kode web dari sesi ini yang membawa celah yang sebenarnya bisa dicegah.
 
+**Asumsikan penyerang memakai AI.** Mereka membaca bundle JS, source map, APK, sitemap, dan pesan error untuk memetakan semua endpoint, lalu mencoba variasi payload dan ID secara otomatis dalam hitungan menit. Akibatnya: endpoint "tersembunyi" tetap ditemukan, celah kecil cepat dirangkai jadi besar, dan rate limit, otorisasi per resource, serta error generik jadi wajib, bukan tambahan.
+
+## Skill pendamping
+
+- `web-shield:api-security`: aturan dan audit khusus API (OWASP API Top 10). Pakai juga saat menyentuh endpoint API.
+- `web-shield:safe-fix`: wajib saat memperbaiki celah di kode yang sudah berjalan, agar fitur tidak rusak.
+- Plugin resmi `security-guidance` (dipasang oleh install.sh) me-review setiap edit dan commit Claude memakai panduan web-shield di `~/.claude/claude-security-guidance.md`. Kalau plugin itu memberi temuan, perbaiki dengan alur `safe-fix`.
+
 ## Mode kerja
 
 - **Build** (default): saat menulis atau mengubah kode, terapkan Aturan Inti tanpa menunggu diminta. Celah di file yang sedang disentuh: perbaiki kalau kecil dan jelas. Kalau besar atau di luar scope, tulis di bagian **Catatan keamanan** di akhir jawaban (maksimal 3 poin, hanya yang butuh tindakan user).
 - **Audit**: kalau argumen berisi `audit` (`$ARGUMENTS`) atau user minta audit/review keamanan, jalankan [Alur Audit](#alur-audit).
+- **Memperbaiki temuan**: ikuti `web-shield:safe-fix` (baseline test, perubahan minimal, bandingkan sesudahnya).
 
 ## Langkah 1: kenali stack, baca referensi yang relevan saja
 
@@ -21,6 +30,7 @@ Standar ini berlaku otomatis. Tujuannya: tidak ada kode web dari sesi ini yang m
 | `package.json` berisi `react`, `vite`, atau `next` | [references/frontend-nextjs.md](references/frontend-nextjs.md) |
 | Express/Fastify/Nest/Hono, atau `go.mod` | [references/api-node-go.md](references/api-node-go.md) |
 | `Dockerfile`, `docker-compose*.yml`, `nginx*.conf`, deploy ke VPS | [references/server-vps.md](references/server-vps.md) |
+| Memanggil API LLM (`@anthropic-ai/sdk`, `openai`, `@google/genai`, `ai`, `openai-php/client`, `anthropic-sdk-go`), chatbot, RAG, agen | [references/ai-features.md](references/ai-features.md) |
 | Mode audit | [references/audit-checklist.md](references/audit-checklist.md) ditambah referensi stack di atas |
 
 ## Aturan Inti (semua stack)
@@ -61,7 +71,10 @@ Standar ini berlaku otomatis. Tujuannya: tidak ada kode web dari sesi ini yang m
 - Operasi saldo/stok/kupon pakai transaksi database + lock agar tidak bisa di-race.
 
 **Dependency**
-- Lockfile di-commit. Jalankan `composer audit`, `npm audit --omit=dev`, atau `govulncheck ./...` sebelum rilis. Cek nama package sebelum install (waspada typosquat). Jangan tambah dependency tanpa alasan jelas.
+- Lockfile di-commit. Jalankan `composer audit`, `npm audit --omit=dev`, atau `govulncheck ./...` sebelum rilis. Cek nama package sebelum install (waspada typosquat dan nama package "halusinasi" AI yang lalu didaftarkan penyerang): pastikan package ada, populer, dan repo-nya jelas. Jangan tambah dependency tanpa alasan jelas.
+
+**Fitur AI/LLM**
+- Kunci API LLM hanya di server. Endpoint AI butuh login, rate limit, dan kuota per user. Output model diperlakukan sebagai input tidak tepercaya; tool calling dicek otorisasinya per user. Detail: [references/ai-features.md](references/ai-features.md).
 
 ## Larangan tanpa izin eksplisit user
 
@@ -71,14 +84,16 @@ Mematikan CSRF, auto-escaping, middleware auth, atau verifikasi TLS (`rejectUnau
 
 1. Scan otomatis: `bash "${CLAUDE_SKILL_DIR}/scripts/scan.sh" <folder-proyek>`. Hasilnya kandidat. Buka setiap temuan dan pastikan memang bisa dieksploitasi sebelum dilaporkan.
 2. Dependency: `composer audit`, `npm audit --omit=dev` (atau `pnpm audit --prod`), `govulncheck ./...` kalau tersedia. Cek versi framework terhadap advisory keamanan terbaru (cari di web kalau perlu).
-3. Review manual dengan [references/audit-checklist.md](references/audit-checklist.md). Prioritas: auth, otorisasi per resource, upload, query, endpoint publik, pembayaran.
-4. Kalau ada URL production/staging milik user: `bash "${CLAUDE_SKILL_DIR}/scripts/check-headers.sh" https://domain`.
-5. Laporan, urut dari paling parah:
+3. Secret di riwayat git: `gitleaks git <folder> --redact` kalau `gitleaks` terpasang (v8.19+; versi lama: `gitleaks detect --source <folder> --redact`). Kalau tidak ada: `git -C <folder> log --all --oneline --name-only -G '(APP_KEY=base64:|sk_live_|sk-ant-api|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|Mid-server-)' | head -50`, lalu buka commit yang muncul. Secret yang pernah ter-commit wajib dirotasi, menghapus file saja tidak cukup.
+4. Proyek dengan API (routes/api.php, route handler, server Go/Express): jalankan juga alur audit `web-shield:api-security`.
+5. Review manual dengan [references/audit-checklist.md](references/audit-checklist.md). Prioritas: auth, otorisasi per resource, upload, query, endpoint publik, pembayaran.
+6. Kalau ada URL production/staging milik user: `bash "${CLAUDE_SKILL_DIR}/scripts/check-headers.sh" https://domain`.
+7. Laporan, urut dari paling parah:
 
 | # | Severity | Lokasi | Masalah | Dampak | Perbaikan |
 | :- | :- | :- | :- | :- | :- |
 
-Severity: **Kritis** (akun/server bisa diambil alih atau data bocor tanpa login), **Tinggi**, **Sedang**, **Rendah**. Tutup dengan 3 perbaikan prioritas, sebutkan apa yang belum sempat dicek, lalu tawarkan untuk langsung memperbaiki.
+Severity: **Kritis** (akun/server bisa diambil alih atau data bocor tanpa login), **Tinggi**, **Sedang**, **Rendah**. Tutup dengan 3 perbaikan prioritas, sebutkan apa yang belum sempat dicek, lalu tawarkan untuk langsung memperbaiki lewat alur `web-shield:safe-fix`.
 
 ## Batasan
 

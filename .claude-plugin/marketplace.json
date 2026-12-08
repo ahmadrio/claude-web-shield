@@ -9,7 +9,7 @@
     {
       "name": "web-shield",
       "source": "./plugins/web-shield",
-      "description": "Standar keamanan web + anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx"
+      "description": "Standar keamanan web + API (OWASP), perbaikan celah tanpa merusak fitur, dan anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx"
     }
   ]
 }

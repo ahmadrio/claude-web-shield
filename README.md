@@ -1,12 +1,27 @@
 # claude-web-shield
 
-Plugin Claude Code untuk menjadikan keamanan website sebagai standar default di semua proyek: secure coding + audit, dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning).
+Plugin Claude Code untuk menjadikan keamanan website sebagai standar default di semua proyek: secure coding + audit, keamanan API, perbaikan celah tanpa merusak fitur, dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning).
+
+Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca bundle JS, dan mencoba ribuan payload dengan cepat. Jadi celah harus ditutup sebelum kode sampai production.
 
 | Komponen | Fungsi |
 | :- | :- |
-| `web-shield:secure-web` | Standar keamanan saat menulis kode, plus mode audit (Laravel, React/Vite, Next.js, Node, Go, Docker, Nginx) |
+| `web-shield:secure-web` | Standar keamanan saat menulis kode, plus mode audit (Laravel, React/Vite, Next.js, Node, Go, Docker, Nginx, fitur AI/LLM) |
+| `web-shield:api-security` | Standar dan audit khusus API berbasis OWASP API Security Top 10 (2023): BOLA/IDOR, mass assignment, rate limit, JWT/Sanctum, GraphQL, webhook |
+| `web-shield:safe-fix` | Alur memperbaiki celah tanpa merusak fitur: baseline test, test regresi, perubahan minimal, rilis bertahap, rollback |
 | `web-shield:anti-clone` | Blokir crawler dan agen AI, anti scraping, deteksi kloning, bukti hukum |
-| `rules/web-shield.md` | Aturan global di `~/.claude/rules/` agar Claude Code memakai dua skill di atas di setiap proyek tanpa diminta |
+| `security-guidance` (plugin resmi Anthropic) | Dipasang oleh `install.sh`. Me-review otomatis setiap edit, setiap akhir giliran, dan setiap commit Claude, memakai standar web-shield di `guidance/` |
+| `rules/web-shield.md` | Aturan global di `~/.claude/rules/` agar Claude Code memakai skill di atas di setiap proyek tanpa diminta |
+
+### Lapisan perlindungan
+
+| Kapan | Alat | Yang ditangkap |
+| :- | :- | :- |
+| Saat Claude menulis kode | `secure-web` + `api-security` (aturan) dan `security-guidance` (review otomatis) | Celah umum langsung diperbaiki di sesi yang sama |
+| Sebelum merge | `/security-review` (bawaan Claude Code) | Review keamanan branch saat ini |
+| Audit berkala | `/web-shield:secure-web audit`, `/web-shield:api-security audit` | Pola rawan, dependency, secret di riwayat git, OWASP Top 10 web dan API |
+| Saat memperbaiki | `/web-shield:safe-fix` | Memastikan fitur tetap jalan setelah patch |
+| Setelah deploy | `check-headers.sh`, `api-probe.sh` | Header, CORS, dokumentasi/panel terbuka, introspection, error verbose |
 
 ## Pasang
 
@@ -32,11 +47,19 @@ cd claude-web-shield && ./install.sh
 
 Lalu salin `rules/web-shield.md` ke `~/.claude/rules/` (Windows: `%USERPROFILE%\.claude\rules\`).
 
+Plugin resmi `security-guidance` (manual):
+
+```text
+/plugin install security-guidance@claude-plugins-official
+```
+
+Lalu salin `guidance/claude-security-guidance.md` dan `guidance/security-patterns.json` ke `~/.claude/`. Plugin ini butuh Python 3.10+ dan proyek berupa repo git. Review berbasis model memakai kuota Claude (default model Opus); atur dengan `SECURITY_REVIEW_MODEL`, atau matikan sementara dengan `SECURITY_GUIDANCE_DISABLE=1`. Lewati pemasangannya di installer dengan `WEB_SHIELD_SKIP_GUIDANCE=1`.
+
 Setelah itu buka sesi Claude Code baru, atau jalankan `/reload-plugins`.
 
 ## Pakai
 
-Otomatis: setiap kali Claude Code menulis atau me-review kode web, standar `secure-web` dipakai. Saat menyiapkan website publik atau membahas scraping/bot AI, `anti-clone` dipakai.
+Otomatis: setiap kali Claude Code menulis atau me-review kode web, standar `secure-web` dipakai; untuk endpoint API ditambah `api-security`; saat memperbaiki celah, `safe-fix` dipakai. Saat menyiapkan website publik atau membahas scraping/bot AI, `anti-clone` dipakai. `security-guidance` berjalan di latar belakang di setiap repo git.
 
 Manual:
 
@@ -44,6 +67,9 @@ Manual:
 | :- | :- |
 | `/web-shield:secure-web audit` | Audit proyek: scan pola rawan, audit dependency, checklist OWASP Top 10:2025, laporan + tawaran perbaikan |
 | `/web-shield:secure-web audit https://domain.com` | Sama, ditambah cek security header dan file sensitif di domain tersebut |
+| `/web-shield:api-security audit` | Audit API: inventaris route, kandidat BOLA/mass assignment/JWT/rate limit, checklist OWASP API Top 10 |
+| `/web-shield:api-security audit https://api.domain.com` | Sama, ditambah uji live CORS, dokumentasi terbuka, GraphQL introspection, error verbose |
+| `/web-shield:safe-fix` | Perbaiki temuan audit dengan baseline test dan laporan dampak |
 | `/web-shield:anti-clone clone` | Pasang proteksi anti-clone level `clone` |
 | `/web-shield:anti-clone training` | Hanya blokir crawler pelatihan AI |
 
@@ -63,6 +89,10 @@ Script juga bisa dijalankan langsung tanpa Claude:
 S=plugins/web-shield/skills
 bash $S/secure-web/scripts/scan.sh /path/ke/proyek
 bash $S/secure-web/scripts/check-headers.sh https://domainanda.com
+bash $S/api-security/scripts/api-scan.sh /path/ke/proyek
+bash $S/api-security/scripts/api-probe.sh https://api.domainanda.com --protected /api/user,/api/orders --rate 30:/api/login
+bash $S/safe-fix/scripts/run-checks.sh baseline /path/ke/proyek   # sebelum perbaikan
+bash $S/safe-fix/scripts/run-checks.sh compare  /path/ke/proyek   # sesudah perbaikan
 bash $S/anti-clone/scripts/ai-bots.sh clone robots        # robots | nginx | php | ts | regex | list
 bash $S/anti-clone/scripts/check-ai-block.sh https://domainanda.com
 ```
@@ -84,8 +114,10 @@ F=plugins/web-shield/skills/anti-clone/data/ai-bots-all.txt
 
 - Tidak ada cara mencegah orang men-screenshot halaman lalu menyuruh AI membuat ulang tampilannya. Plugin ini mempersulit penyalinan otomatis, melindungi aset bernilai, dan menyiapkan bukti untuk takedown.
 - Blokir berbasis User-Agent tidak menangkap bot yang menyamar sebagai browser. Untuk itu pakai Cloudflare atau Vercel Firewall.
-- Hasil `scan.sh` adalah kandidat, bukan vonis. Audit ini bukan pengganti pentest profesional.
-- Pengujian aktif (`check-headers.sh`, `check-ai-block.sh`) hanya untuk situs milik sendiri.
+- Hasil `scan.sh` dan `api-scan.sh` adalah kandidat, bukan vonis. Audit ini bukan pengganti pentest profesional.
+- BOLA/IDOR (celah API paling sering) tidak bisa dipastikan dengan scan otomatis. Uji dengan dua akun dan simpan sebagai test regresi.
+- `security-guidance` tidak memblokir edit atau commit; temuannya diberikan ke Claude untuk diperbaiki, dan reviewer model bisa terlewat.
+- Pengujian aktif (`check-headers.sh`, `check-ai-block.sh`, `api-probe.sh`) hanya untuk situs milik sendiri.
 
 ## Struktur
 
@@ -93,8 +125,11 @@ F=plugins/web-shield/skills/anti-clone/data/ai-bots-all.txt
 .claude-plugin/marketplace.json        marketplace "pace-tools"
 plugins/web-shield/
   .claude-plugin/plugin.json
-  skills/secure-web/                   SKILL.md, references/, scripts/scan.sh, scripts/check-headers.sh
+  skills/secure-web/                   SKILL.md, references/ (+ ai-features.md), scripts/scan.sh, scripts/check-headers.sh
+  skills/api-security/                 SKILL.md, references/, scripts/api-scan.sh, scripts/api-probe.sh
+  skills/safe-fix/                     SKILL.md, references/, scripts/run-checks.sh
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
+guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
 rules/web-shield.md                    aturan global → ~/.claude/rules/
 install.sh
 ```

@@ -60,3 +60,14 @@ Tandai setiap poin: ✅ aman · ⚠️ perlu perbaikan · ❓ belum bisa dicek.
 - [ ] Error di pengecekan izin tidak berakhir "fail open" (akses tetap diberikan).
 - [ ] Timeout dan batas (ukuran body, upload, query) terpasang.
 - [ ] Transaksi database di-rollback kalau proses gagal di tengah.
+
+## API (detail: skill `web-shield:api-security`)
+- [ ] Inventaris endpoint lengkap; versi lama dan route debug/test tidak hidup di production.
+- [ ] Setiap endpoint ber-ID lolos uji dua akun (token B ke resource A → 403/404).
+- [ ] Response lewat Resource/DTO; tidak ada field rahasia.
+- [ ] Dokumentasi API dan GraphQL introspection tidak publik.
+
+## Fitur AI/LLM (detail: [ai-features.md](ai-features.md))
+- [ ] Kunci API LLM hanya di server; endpoint AI butuh login, rate limit, dan kuota.
+- [ ] Output model tidak dirender sebagai HTML mentah dan tidak dieksekusi.
+- [ ] Tool calling dicek otorisasinya per user; dokumen RAG difilter per hak akses.
