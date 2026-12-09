@@ -9,6 +9,7 @@ Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca
 | `web-shield:secure-web` | Standar keamanan saat menulis kode, plus mode audit (Laravel, React/Vite, Next.js, Node, Go, Docker, Nginx, fitur AI/LLM) |
 | `web-shield:api-security` | Standar dan audit khusus API berbasis OWASP API Security Top 10 (2023): BOLA/IDOR, mass assignment, rate limit, JWT/Sanctum, GraphQL, webhook |
 | `web-shield:safe-fix` | Alur memperbaiki celah tanpa merusak fitur: baseline test, test regresi, perubahan minimal, rilis bertahap, rollback |
+| `web-shield:pr-review` | Review pull request (GitHub) / merge request (GitLab): keamanan, kebenaran logika, dampak ke fitur, migrasi, performa, test. Temuan diverifikasi dengan file:baris dan skenario gagal; bisa dikirim sebagai komentar, atau jalan otomatis di CI |
 | `web-shield:anti-clone` | Blokir crawler dan agen AI, anti scraping, deteksi kloning, bukti hukum |
 | `security-guidance` (plugin resmi Anthropic) | Dipasang oleh `install.sh`. Me-review otomatis setiap edit, setiap akhir giliran, dan setiap commit Claude, memakai standar web-shield di `guidance/` |
 | `rules/web-shield.md` | Aturan global di `~/.claude/rules/` agar Claude Code memakai skill di atas di setiap proyek tanpa diminta |
@@ -18,7 +19,7 @@ Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca
 | Kapan | Alat | Yang ditangkap |
 | :- | :- | :- |
 | Saat Claude menulis kode | `secure-web` + `api-security` (aturan) dan `security-guidance` (review otomatis) | Celah umum langsung diperbaiki di sesi yang sama |
-| Sebelum merge | `/security-review` (bawaan Claude Code) | Review keamanan branch saat ini |
+| Sebelum merge | `/web-shield:pr-review`, `/security-review` (bawaan Claude Code) | Review PR/MR menyeluruh; review keamanan branch saat ini |
 | Audit berkala | `/web-shield:secure-web audit`, `/web-shield:api-security audit` | Pola rawan, dependency, secret di riwayat git, OWASP Top 10 web dan API |
 | Saat memperbaiki | `/web-shield:safe-fix` | Memastikan fitur tetap jalan setelah patch |
 | Setelah deploy | `check-headers.sh`, `api-probe.sh` | Header, CORS, dokumentasi/panel terbuka, introspection, error verbose |
@@ -70,6 +71,9 @@ Manual:
 | `/web-shield:api-security audit` | Audit API: inventaris route, kandidat BOLA/mass assignment/JWT/rate limit, checklist OWASP API Top 10 |
 | `/web-shield:api-security audit https://api.domain.com` | Sama, ditambah uji live CORS, dokumentasi terbuka, GraphQL introspection, error verbose |
 | `/web-shield:safe-fix` | Perbaiki temuan audit dengan baseline test dan laporan dampak |
+| `/web-shield:pr-review` | Review branch saat ini terhadap branch default |
+| `/web-shield:pr-review https://github.com/org/repo/pull/12` | Review PR GitHub (butuh `gh`); tambah `--comment` untuk mengirim komentar inline + ringkasan |
+| `/web-shield:pr-review https://gitlab.com/grup/proyek/-/merge_requests/45` | Review MR GitLab, termasuk self-hosted (butuh `glab`); `--en` untuk review berbahasa Inggris |
 | `/web-shield:anti-clone clone` | Pasang proteksi anti-clone level `clone` |
 | `/web-shield:anti-clone training` | Hanya blokir crawler pelatihan AI |
 
@@ -93,9 +97,19 @@ bash $S/api-security/scripts/api-scan.sh /path/ke/proyek
 bash $S/api-security/scripts/api-probe.sh https://api.domainanda.com --protected /api/user,/api/orders --rate 30:/api/login
 bash $S/safe-fix/scripts/run-checks.sh baseline /path/ke/proyek   # sebelum perbaikan
 bash $S/safe-fix/scripts/run-checks.sh compare  /path/ke/proyek   # sesudah perbaikan
+bash $S/pr-review/scripts/pr-context.sh [url-pr/mr | --base origin/develop]   # konteks + sinyal risiko PR/MR
 bash $S/anti-clone/scripts/ai-bots.sh clone robots        # robots | nginx | php | ts | regex | list
 bash $S/anti-clone/scripts/check-ai-block.sh https://domainanda.com
 ```
+
+## Review PR/MR otomatis di CI
+
+Template siap pakai ada di `plugins/web-shield/skills/pr-review/templates/`:
+
+- **GitHub Actions** (`github-pr-review.yml`): pasang Claude GitHub App, isi secret `ANTHROPIC_API_KEY` atau `CLAUDE_CODE_OAUTH_TOKEN`, salin ke `.github/workflows/`. Setiap PR non-draft mendapat komentar inline + satu ringkasan.
+- **GitLab CI** (`gitlab-mr-review.yml`): isi variabel masked `ANTHROPIC_API_KEY` dan `GITLAB_REVIEW_TOKEN` (Project Access Token scope `api`), gabungkan ke `.gitlab-ci.yml`. Setiap MR non-draft mendapat satu komentar ringkasan yang diperbarui tiap push.
+
+Atau minta Claude: "pasang review PR otomatis di repo ini". Detail dan catatan keamanan: `skills/pr-review/references/ci.md`. Review AI melengkapi reviewer manusia, bukan menggantikan aturan approval.
 
 ## Update
 
@@ -128,6 +142,7 @@ plugins/web-shield/
   skills/secure-web/                   SKILL.md, references/ (+ ai-features.md), scripts/scan.sh, scripts/check-headers.sh
   skills/api-security/                 SKILL.md, references/, scripts/api-scan.sh, scripts/api-probe.sh
   skills/safe-fix/                     SKILL.md, references/, scripts/run-checks.sh
+  skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitHub Actions, GitLab CI)
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
 rules/web-shield.md                    aturan global → ~/.claude/rules/

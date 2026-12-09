@@ -113,6 +113,7 @@ Selesai. Buka sesi Claude Code baru (atau jalankan /reload-plugins), lalu coba:
   /web-shield:secure-web audit          audit keamanan proyek saat ini
   /web-shield:api-security audit        audit khusus API (OWASP API Top 10)
   /web-shield:safe-fix                  terapkan perbaikan tanpa merusak fitur
+  /web-shield:pr-review [url-pr/mr]     review pull request / merge request
   /web-shield:anti-clone clone          pasang proteksi anti-clone
   /security-review                      review keamanan branch saat ini (bawaan Claude Code)
 security-guidance berjalan otomatis di setiap proyek git. Review berbasis model memakai kuota Claude;
