@@ -10,6 +10,11 @@
       "name": "web-shield",
       "source": "./plugins/web-shield",
       "description": "Standar keamanan web + API (OWASP), review PR/MR, perbaikan celah tanpa merusak fitur, dan anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx"
+    },
+    {
+      "name": "bahasa-id",
+      "source": "./plugins/bahasa-id",
+      "description": "Penyampaian bahasa Indonesia yang baik, jelas, dan mudah dipahami untuk jawaban, laporan, dokumentasi, review, pesan ke klien, dan teks aplikasi"
     }
   ]
 }

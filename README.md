@@ -14,6 +14,18 @@ Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca
 | `security-guidance` (plugin resmi Anthropic) | Dipasang oleh `install.sh`. Me-review otomatis setiap edit, setiap akhir giliran, dan setiap commit Claude, memakai standar web-shield di `guidance/` |
 | `rules/web-shield.md` | Aturan global di `~/.claude/rules/` agar Claude Code memakai skill di atas di setiap proyek tanpa diminta |
 
+### Plugin pendamping: `bahasa-id`
+
+Marketplace yang sama juga berisi plugin `bahasa-id` (ikut terpasang lewat `install.sh`):
+
+| Komponen | Fungsi |
+| :- | :- |
+| `bahasa-id:bahasa-jelas` | Menulis bahasa Indonesia yang baik, jelas, dan mudah dipahami: inti di depan, kalimat pendek, kata baku (KBBI/EYD V), istilah teknis disesuaikan dengan pembaca (developer, klien, awam), plus teks UI yang jelas |
+| `cek-bahasa.sh` | Pemeriksa otomatis untuk Markdown/teks: kata tidak baku, ejaan di/ke, kata mubazir, bahasa informal, kalimat terlalu panjang |
+| `rules/bahasa-id.md` | Aturan global agar semua tulisan berbahasa Indonesia memakai standar ini |
+
+Pakai: `/bahasa-id:bahasa-jelas README.md`, "rapikan bahasa pesan ini untuk klien", atau langsung `bash plugins/bahasa-id/skills/bahasa-jelas/scripts/cek-bahasa.sh draf.md`. Lewati pemasangannya dengan `WEB_SHIELD_SKIP_BAHASA=1 ./install.sh`.
+
 ### Lapisan perlindungan
 
 | Kapan | Alat | Yang ditangkap |
@@ -145,7 +157,9 @@ plugins/web-shield/
   skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitHub Actions, GitLab CI)
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
-rules/web-shield.md                    aturan global → ~/.claude/rules/
+plugins/bahasa-id/
+  skills/bahasa-jelas/                 SKILL.md, references/ (kata baku, istilah teknis), scripts/cek-bahasa.sh + kamus.tsv
+rules/web-shield.md, rules/bahasa-id.md  aturan global → ~/.claude/rules/
 install.sh
 ```
 

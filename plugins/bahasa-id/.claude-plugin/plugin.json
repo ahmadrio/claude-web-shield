@@ -1,0 +1,18 @@
+{
+  "name": "bahasa-id",
+  "description": "Penyampaian bahasa Indonesia yang baik, jelas, dan mudah dipahami: struktur jawaban, pilihan kata baku, istilah teknis, dan penyesuaian untuk pembaca teknis maupun awam",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "keywords": [
+    "bahasa-indonesia",
+    "writing",
+    "eyd",
+    "dokumentasi",
+    "komunikasi"
+  ],
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT"
+}

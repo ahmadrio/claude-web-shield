@@ -1,0 +1,131 @@
+# pola (ERE, huruf kecil)	saran	jenis	[kecuali: regex, opsional]
+aktifitas	aktivitas	baku
+kreatifitas	kreativitas	baku
+produktifitas	produktivitas	baku
+efektifitas	efektivitas	baku
+sensitifitas	sensitivitas	baku
+obyek	objek	baku
+obyektif	objektif	baku
+subyek	subjek	baku
+subyektif	subjektif	baku
+resiko	risiko	baku
+beresiko	berisiko	baku
+praktek	praktik	baku
+analisa	analisis	baku
+menganalisa	menganalisis	baku
+sistim	sistem	baku
+merubah	mengubah	baku
+perubah	pengubah (atau ubah)	baku
+ijin	izin	baku
+perijinan	perizinan	baku
+kwalitas	kualitas	baku
+kwantitas	kuantitas	baku
+kwitansi	kuitansi	baku
+frekwensi	frekuensi	baku
+nasehat	nasihat	baku
+apotik	apotek	baku
+jadual	jadwal	baku
+sekedar	sekadar	baku
+antri	antre	baku
+antrian	antrean	baku
+himbau	imbau	baku
+himbauan	imbauan	baku
+menghimbau	mengimbau	baku
+silahkan	silakan	baku
+hutang	utang	baku
+jaman	zaman	baku
+tehnik	teknik	baku
+tehnis	teknis	baku
+tehnologi	teknologi	baku
+tekhnologi	teknologi	baku
+hakekat	hakikat	baku
+nafas	napas	baku
+karir	karier	baku
+komplit	komplet	baku
+konkrit	konkret	baku
+detil	detail	baku
+ekstrim	ekstrem	baku
+atlit	atlet	baku
+azas	asas	baku
+standarisasi	standardisasi	baku
+legalisir	legalisasi	baku
+terlanjur	telanjur	baku
+menyolok	mencolok	baku
+diketemukan	ditemukan	baku
+mempengaruhi	memengaruhi	baku
+mensukseskan	menyukseskan	baku
+mentaati	menaati	baku
+menterjemahkan	menerjemahkan	baku
+mengkonsumsi	mengonsumsi	baku
+mengkonfirmasi	mengonfirmasi	baku
+mengkomunikasikan	mengomunikasikan	baku
+mengkonversi	mengonversi	baku
+mengkoordinir	mengoordinasi	baku
+koordinir	koordinasi	baku
+mensosialisasikan	menyosialisasikan	baku
+memparkir	memarkir	baku
+mempesona	memesona	baku
+mentargetkan	menargetkan	baku
+mensupport	mendukung	baku
+mengupdate	memperbarui	asing
+mendownload	mengunduh	asing
+mengupload	mengunggah	asing
+handal	andal	baku
+kehandalan	keandalan	baku
+kadaluarsa|kadaluwarsa|kedaluarsa	kedaluwarsa	baku
+propinsi	provinsi	baku
+ijasah	ijazah	baku
+nomer	nomor	baku
+managemen|menejemen	manajemen	baku
+katagori	kategori	baku
+prosentase	persentase	baku
+teoritis	teoretis	baku
+sistimatis	sistematis	baku
+trampil	terampil	baku
+pengrajin	perajin	baku
+pengrusakan	perusakan	baku
+faham	paham	baku
+memfaham(i|kan)	memahami	baku
+fikir|fikiran	pikir / pikiran	baku
+mengcopy	menyalin	asing
+foto copy|photo copy	fotokopi	baku
+disana	di sana	ejaan
+disini	di sini	ejaan
+disitu	di situ	ejaan
+diatas	di atas	ejaan
+dibawah	di bawah	ejaan
+didalam	di dalam	ejaan
+diluar	di luar	ejaan
+dibelakang	di belakang	ejaan
+didepan	di depan	ejaan
+diantara	di antara	ejaan
+dimana	di mana (pertanyaan) / tempat / yang	ejaan
+kemana	ke mana	ejaan
+darimana	dari mana	ejaan
+kedalam	ke dalam	ejaan
+di (kirim|buat|ubah|perbaiki|hapus|simpan|cek|jalankan|tambahkan|pakai|gunakan|lakukan|proses|terima|tolak|isi|baca|tulis|install|pasang|update|upload|deploy|review|test|uji|periksa|setujui|bayar)	awalan di- disambung (dikirim, diperbaiki, …)	ejaan
+adalah merupakan	adalah / merupakan (pilih satu)	mubazir
+agar supaya	agar / supaya (pilih satu)	mubazir
+demi untuk	demi / untuk (pilih satu)	mubazir
+dalam rangka untuk	untuk	mubazir
+sangat [a-z]+ sekali	sangat … / … sekali (pilih satu)	mubazir
+para [a-z]+-[a-z]+	para + kata tunggal (para pengguna)	mubazir
+naik ke atas	naik	mubazir
+turun ke bawah	turun	mubazir
+mundur ke belakang	mundur	mubazir
+maju ke depan	maju	mubazir
+sejak dari	sejak / dari	mubazir
+telah sudah	telah / sudah	mubazir
+hanya [a-z]+ saja	hanya … / … saja (pilih satu)	mubazir
+yang mana	yang	mubazir
+maka dari itu	oleh karena itu / jadi	gaya
+melakukan (pe[a-z]+an|pen[a-z]+an|pem[a-z]+an|peng[a-z]+an)	pakai kata kerja langsung (memeriksa, bukan melakukan pemeriksaan)	gaya
+daripada	cek: "daripada" hanya untuk perbandingan	gaya	(lebih|kurang|ketimbang|alih-alih|sebaliknya)[^.]* daripada
+merupakan suatu	adalah	gaya
+untuk dapat	agar bisa / untuk	gaya
+gak|nggak|ngga|enggak	tidak (tulisan formal)	informal
+udah	sudah	informal
+aja	saja	informal
+banget	sangat / sekali	informal
+gimana	bagaimana	informal
+kayak	seperti	informal
