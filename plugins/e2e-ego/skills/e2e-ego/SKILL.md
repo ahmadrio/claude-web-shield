@@ -19,7 +19,7 @@ ego lite adalah browser berbasis Chromium untuk manusia dan agen AI. Skenario E2
 ## Persiapan (sekali)
 
 1. Cek `command -v ego-browser` (kalau tidak ada, coba `export PATH="$HOME/.local/bin:$PATH"`).
-2. Kalau belum terpasang: ego lite tersedia untuk **macOS dan Windows** (Linux belum didukung). Pasang skill resminya dengan `npx skills add citrolabs/ego-lite` atau `/plugin marketplace add citrolabs/ego-lite` lalu `/plugin install ego@ego-agent-skills`, ikuti panduan instalnya, dan minta user menyelesaikan onboarding di aplikasi ego lite.
+2. Kalau belum terpasang: `install.sh` claude-web-shield sudah memasang plugin resmi `ego@ego-agent-skills` dan (di macOS) aplikasi ego lite lewat installer resmi citrolabs. Minta user menjalankan ulang `install.sh`, lalu menyelesaikan onboarding di aplikasi ego lite. Manual: `/plugin marketplace add citrolabs/ego-lite`, `/plugin install ego@ego-agent-skills`, lalu ikuti panduan instal skill `ego-browser`. ego lite hanya tersedia untuk **macOS dan Windows**.
 3. Sekali per sesi, jalankan `ego-browser skill` dan baca keluarannya: panduan API resmi yang sesuai versi ego lite yang terpasang. Kalau ada perbedaan dengan referensi di skill ini, ikuti keluaran `ego-browser skill`.
 
 ## Mode kerja

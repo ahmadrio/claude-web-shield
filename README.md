@@ -37,7 +37,7 @@ Uji end-to-end memakai [ego lite](https://github.com/citrolabs/ego-lite) (`ego-b
 | `harness/ego-e2e.mjs` | `step()` + `expect.url/text/visible/hidden/count/value/status`, task space ditutup otomatis |
 | `rules/e2e-ego.md` | Aturan global: E2E pakai ego lite, jangan pasang Playwright tanpa diminta |
 
-Syarat: aplikasi ego lite (macOS/Windows; Linux belum didukung) dan skill resminya (`npx skills add citrolabs/ego-lite`). Karena belum ada versi Linux, suite ini untuk dijalankan di laptop, bukan runner CI Linux. Lewati pemasangan dengan `WEB_SHIELD_SKIP_E2E=1`.
+`install.sh` juga memasang plugin resmi `ego` (skill `ego-browser`) dari [citrolabs/ego-lite](https://github.com/citrolabs/ego-lite), dan di macOS menjalankan installer resmi aplikasi ego lite kalau belum ada (setelah itu selesaikan onboarding di aplikasinya). Windows: unduh dari https://lite.ego.app/. Linux belum didukung. Hanya skill tanpa aplikasi: `WEB_SHIELD_SKIP_EGO_APP=1`. Karena belum ada versi Linux, suite ini untuk dijalankan di laptop, bukan runner CI Linux. Lewati pemasangan dengan `WEB_SHIELD_SKIP_E2E=1`.
 
 ### Lapisan perlindungan
 

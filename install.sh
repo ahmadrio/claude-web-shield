@@ -11,12 +11,15 @@
 #      tiap akhir giliran, dan tiap commit Claude), lalu mengisinya dengan standar web-shield:
 #        ~/.claude/claude-security-guidance.md   panduan untuk reviewer model
 #        ~/.claude/security-patterns.json        pola cek cepat per edit (tanpa biaya model)
-#   4. menyalin aturan global ke ~/.claude/rules/ (web-shield.md, bahasa-id.md, e2e-ego.md)
+#   4. untuk e2e-ego: memasang plugin resmi ego (skill ego-browser) dari citrolabs/ego-lite, dan di macOS
+#      menjalankan installer resmi aplikasi ego lite kalau belum terpasang
+#   5. menyalin aturan global ke ~/.claude/rules/ (web-shield.md, bahasa-id.md, e2e-ego.md)
 #
 # Opsi (environment variable):
 #   WEB_SHIELD_SKIP_GUIDANCE=1   lewati langkah 3 (tidak memasang security-guidance)
 #   WEB_SHIELD_SKIP_BAHASA=1     jangan pasang plugin bahasa-id
-#   WEB_SHIELD_SKIP_E2E=1        jangan pasang plugin e2e-ego
+#   WEB_SHIELD_SKIP_E2E=1        jangan pasang plugin e2e-ego maupun ego lite
+#   WEB_SHIELD_SKIP_EGO_APP=1    pasang skill ego-browser saja, tanpa mengunduh aplikasi ego lite
 #   WEB_SHIELD_SOURCE=...        sumber marketplace selain ahmadrio/claude-web-shield
 set -euo pipefail
 
@@ -86,6 +89,52 @@ for P in $PLUGINS; do
     claude plugin install "$P@$MARKETPLACE"
   fi
 done
+
+install_ego_lite() {
+  local EGO_MP="ego-agent-skills" EGO_MP_SRC="citrolabs/ego-lite" EGO_PLUGIN="ego@ego-agent-skills" os script
+  say "ego lite (browser untuk e2e-ego)"
+  if claude plugin marketplace list 2>/dev/null | grep -q "$EGO_MP"; then
+    claude plugin marketplace update "$EGO_MP" || true
+  else
+    claude plugin marketplace add "$EGO_MP_SRC" || true
+  fi
+  if claude plugin list 2>/dev/null | grep -q "$EGO_PLUGIN"; then
+    claude plugin update "$EGO_PLUGIN" || true
+  else
+    claude plugin install "$EGO_PLUGIN" || note "Gagal memasang $EGO_PLUGIN. Manual: /plugin marketplace add $EGO_MP_SRC lalu /plugin install $EGO_PLUGIN"
+  fi
+
+  [ -n "${WEB_SHIELD_SKIP_EGO_APP:-}" ] && { note "Lewati aplikasi ego lite (WEB_SHIELD_SKIP_EGO_APP=1)."; return 0; }
+  os="$(uname -s 2>/dev/null)"
+  case "$os" in
+    Darwin)
+      if [ -d "/Applications/ego lite.app" ] || [ -d "$HOME/Applications/ego lite.app" ]; then
+        note "Aplikasi ego lite sudah terpasang."
+      else
+        # Pakai installer resmi dari plugin ego yang baru dipasang; kalau tidak ketemu, ambil dari GitHub.
+        script="$(find "$CLAUDE_DIR/plugins" -path '*ego-browser/scripts/install.sh' 2>/dev/null | head -1)"
+        if [ -z "$script" ]; then
+          script="$(mktemp)"
+          curl -fsSL "https://raw.githubusercontent.com/citrolabs/ego-lite/main/skills/ego-browser/scripts/install.sh" -o "$script" \
+            || { note "Gagal mengunduh installer ego lite. Unduh manual dari https://lite.ego.app/"; return 0; }
+        fi
+        note "Memasang aplikasi ego lite (installer resmi citrolabs; mungkin minta password admin)..."
+        sh "$script" || note "Installer ego lite gagal. Unduh manual dari https://lite.ego.app/"
+      fi
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      note "Windows: pasang aplikasi ego lite dari https://lite.ego.app/ (atau jalankan skrip install.ps1 dari plugin ego)." ;;
+    *)
+      note "ego lite belum tersedia untuk $os (hanya macOS dan Windows). Skill e2e-ego tetap terpasang." ;;
+  esac
+  if command -v ego-browser >/dev/null 2>&1 || [ -x "$HOME/.local/bin/ego-browser" ]; then
+    note "Perintah ego-browser siap."
+  else
+    note "Selesaikan onboarding di aplikasi ego lite agar perintah ego-browser terdaftar (biasanya di ~/.local/bin)."
+  fi
+}
+
+[ -z "${WEB_SHIELD_SKIP_E2E:-}" ] && install_ego_lite
 
 SG_OK=0
 if [ -z "${WEB_SHIELD_SKIP_GUIDANCE:-}" ]; then
