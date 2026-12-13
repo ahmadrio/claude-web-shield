@@ -26,6 +26,19 @@ Marketplace yang sama juga berisi plugin `bahasa-id` (ikut terpasang lewat `inst
 
 Pakai: `/bahasa-id:bahasa-jelas README.md`, "rapikan bahasa pesan ini untuk klien", atau langsung `bash plugins/bahasa-id/skills/bahasa-jelas/scripts/cek-bahasa.sh draf.md`. Lewati pemasangannya dengan `WEB_SHIELD_SKIP_BAHASA=1 ./install.sh`.
 
+### Plugin pendamping: `e2e-ego`
+
+Uji end-to-end memakai [ego lite](https://github.com/citrolabs/ego-lite) (`ego-browser`), bukan Playwright. Skenario `*.e2e.mjs` berjalan berurutan sebagai tab di ego lite yang sudah terbuka, jadi tidak meluncurkan browser baru per test.
+
+| Komponen | Fungsi |
+| :- | :- |
+| `e2e-ego:e2e-ego` | Membuat, menjalankan, dan menganalisis skenario E2E; QA eksploratif; aturan aman (akun uji, profil khusus, tanpa hapus cookie profil) |
+| `run-e2e.sh` | `init` membuat `e2e/ego/` (config, contoh, .gitignore); `run` menjalankan semua skenario, menyimpan laporan JSON + screenshot saat gagal, exit 1 kalau ada yang gagal |
+| `harness/ego-e2e.mjs` | `step()` + `expect.url/text/visible/hidden/count/value/status`, task space ditutup otomatis |
+| `rules/e2e-ego.md` | Aturan global: E2E pakai ego lite, jangan pasang Playwright tanpa diminta |
+
+Syarat: aplikasi ego lite (macOS/Windows; Linux belum didukung) dan skill resminya (`npx skills add citrolabs/ego-lite`). Karena belum ada versi Linux, suite ini untuk dijalankan di laptop, bukan runner CI Linux. Lewati pemasangan dengan `WEB_SHIELD_SKIP_E2E=1`.
+
 ### Lapisan perlindungan
 
 | Kapan | Alat | Yang ditangkap |
@@ -157,9 +170,11 @@ plugins/web-shield/
   skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitHub Actions, GitLab CI)
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
+plugins/e2e-ego/
+  skills/e2e-ego/                      SKILL.md, harness/ego-e2e.mjs, scripts/run-e2e.sh, templates/, references/
 plugins/bahasa-id/
   skills/bahasa-jelas/                 SKILL.md, references/ (kata baku, istilah teknis), scripts/cek-bahasa.sh + kamus.tsv
-rules/web-shield.md, rules/bahasa-id.md  aturan global → ~/.claude/rules/
+rules/*.md (web-shield, bahasa-id, e2e-ego)  aturan global → ~/.claude/rules/
 install.sh
 ```
 

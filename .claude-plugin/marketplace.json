@@ -15,6 +15,11 @@
       "name": "bahasa-id",
       "source": "./plugins/bahasa-id",
       "description": "Penyampaian bahasa Indonesia yang baik, jelas, dan mudah dipahami untuk jawaban, laporan, dokumentasi, review, pesan ke klien, dan teks aplikasi"
+    },
+    {
+      "name": "e2e-ego",
+      "source": "./plugins/e2e-ego",
+      "description": "Uji end-to-end dengan ego lite / ego-browser (bukan Playwright): hemat memori dan CPU, skenario *.e2e.mjs berjalan berurutan sebagai tab"
     }
   ]
 }

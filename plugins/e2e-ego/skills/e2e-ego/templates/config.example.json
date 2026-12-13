@@ -1,0 +1,13 @@
+{
+  "baseUrl": "http://localhost:8000",
+  "profile": "",
+  "envFile": ".env.e2e",
+  "expectTimeout": 10000,
+  "stepTimeout": 30000,
+  "scenarioTimeout": 180000,
+  "screenshotOnFail": true,
+  "keepOnFail": false,
+  "data": {
+    "produkContoh": "Kaos Polos"
+  }
+}
