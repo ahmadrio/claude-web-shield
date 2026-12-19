@@ -1,5 +1,7 @@
 # claude-web-shield
 
+![claude-web-shield: standar keamanan default untuk web, auth, API, desktop, dan mobile di Claude Code](assets/social-preview.png)
+
 Plugin Claude Code untuk menjadikan keamanan aplikasi sebagai standar default di semua proyek: secure coding + audit untuk web, API, desktop (macOS/Electron/Tauri), dan mobile (Android/iOS), perbaikan celah tanpa merusak fitur, dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning).
 
 Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca bundle JS, APK, dan binary aplikasi, lalu mencoba ribuan payload dengan cepat. Jadi celah harus ditutup sebelum kode sampai production, dan tidak ada secret yang aman disimpan di sisi client (frontend, APK, atau aplikasi desktop).
@@ -186,6 +188,7 @@ plugins/bahasa-id/
   skills/bahasa-jelas/                 SKILL.md, references/ (kata baku, istilah teknis), scripts/cek-bahasa.sh + kamus.tsv
 rules/*.md (web-shield, bahasa-id, e2e-ego)  aturan global → ~/.claude/rules/
 install.sh
+assets/social-preview.png              gambar social preview GitHub + banner README
 ```
 
 ## Lisensi

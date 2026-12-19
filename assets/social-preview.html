@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: "Inter", sans-serif;
+    background: #0A0F1A;
+    color: #E6EDF7;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .wrap { position: absolute; inset: 0; padding: 72px 80px; display: flex; gap: 56px; }
+  .left { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 20px; }
+  .brand svg { flex: none; }
+  .title {
+    font-family: "Inter Display", "Inter", sans-serif;
+    font-size: 58px; font-weight: 600; letter-spacing: -1.5px; line-height: 1;
+    color: #F8FAFC;
+  }
+  .tagline {
+    margin-top: 28px; font-size: 26px; line-height: 1.45; color: #A9B6C8; max-width: 580px;
+  }
+  .tagline b { color: #E6EDF7; font-weight: 500; }
+  .chips { margin-top: 34px; display: flex; flex-wrap: nowrap; gap: 9px; }
+  .chip {
+    font-size: 17px; font-weight: 500; padding: 8px 15px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid rgba(45,212,191,0.45); color: #5EEAD4; background: rgba(45,212,191,0.08);
+  }
+  .foot { margin-top: auto; white-space: nowrap; display: flex; align-items: center; gap: 12px; font-size: 19px; color: #6B7A90; }
+  .foot .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 17px; color: #8FA0B8; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #3B475A; }
+
+  .term {
+    flex: none; width: 470px; align-self: center;
+    background: #0F1724; border: 1px solid #223047; border-radius: 16px; overflow: hidden;
+  }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #1C2738; background: #111B2A; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; background: #2A374C; }
+  .bar span { margin-left: 10px; font-size: 14px; color: #6B7A90; }
+  .body { padding: 22px 22px 24px; font-family: "DejaVu Sans Mono", monospace; font-size: 15.5px; line-height: 1.75; }
+  .cmd { color: #E6EDF7; }
+  .cmd .p { color: #5EEAD4; }
+  .muted { color: #5C6B82; }
+  .row { display: flex; gap: 10px; white-space: nowrap; }
+  .sev { flex: none; width: 82px; font-weight: bold; }
+  .k { color: #F87171; } .t { color: #FBBF24; } .s { color: #93C5FD; } .ok { color: #4ADE80; }
+  .arrow { color: #5C6B82; }
+  .fix { color: #5EEAD4; }
+  .sp { height: 12px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="wrap">
+    <div class="left">
+      <div class="brand">
+        <svg width="64" height="72" viewBox="0 0 64 72" aria-hidden="true">
+          <path d="M32 3 L59 13 V34 C59 51 47.5 63.5 32 69 C16.5 63.5 5 51 5 34 V13 Z"
+                fill="rgba(45,212,191,0.12)" stroke="#2DD4BF" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M20 36 L28.5 44.5 L44.5 27" fill="none" stroke="#5EEAD4" stroke-width="4.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="title">claude-web-shield</div>
+      </div>
+      <div class="tagline">Standar keamanan default untuk <b>setiap proyek</b> di Claude Code. Kode aman sejak ditulis, celah ditutup tanpa merusak fitur.</div>
+      <div class="chips">
+        <span class="chip">Web</span>
+        <span class="chip">Auth</span>
+        <span class="chip">API</span>
+        <span class="chip">Desktop</span>
+        <span class="chip">Mobile</span>
+        <span class="chip">Anti-clone</span>
+      </div>
+      <div class="foot">
+        <span class="mono">github.com/ahmadrio/claude-web-shield</span>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i><span>claude code</span></div>
+      <div class="body">
+        <div class="cmd"><span class="p">›</span> /web-shield:secure-desktop audit</div>
+        <div class="sp"></div>
+        <div class="row"><span class="sev k">KRITIS</span><span>token di UserDefaults</span></div>
+        <div class="row"><span class="sev"></span><span class="arrow">→</span><span class="fix">simpan di Keychain</span></div>
+        <div class="row"><span class="sev t">TINGGI</span><span>update tanpa tanda tangan</span></div>
+        <div class="row"><span class="sev"></span><span class="arrow">→</span><span class="fix">Sparkle EdDSA + HTTPS</span></div>
+        <div class="row"><span class="sev s">SEDANG</span><span>sh -c dengan nama file</span></div>
+        <div class="row"><span class="sev"></span><span class="arrow">→</span><span class="fix">argumen array</span></div>
+        <div class="row"><span class="sev ok">AMAN</span><span>contextIsolation: true</span></div>
+        <div class="sp"></div>
+        <div class="muted">3 temuan · perbaiki via /web-shield:safe-fix</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
