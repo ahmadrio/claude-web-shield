@@ -1,6 +1,6 @@
 {
   "name": "web-shield",
-  "description": "Standar keamanan web dan API (secure coding, audit OWASP Top 10 & API Top 10), review PR/MR (GitHub & GitLab), perbaikan celah tanpa merusak fitur (safe-fix), dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning) untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx",
+  "description": "Standar keamanan web, API, desktop, dan mobile (secure coding, audit OWASP Top 10 & API Top 10, aplikasi macOS/Electron/Tauri, Android/iOS), review PR/MR (GitHub & GitLab), perbaikan celah tanpa merusak fitur (safe-fix), dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning) untuk Laravel, React, Next.js, Node, Go, Docker, Nginx, Swift/SwiftUI, Electron/Tauri, dan Android",
   "author": {
     "name": "Ahmad Rio",
     "url": "https://github.com/ahmadrio"
@@ -16,6 +16,12 @@
     "nextjs",
     "react",
     "golang",
+    "desktop-security",
+    "macos",
+    "electron",
+    "tauri",
+    "mobile-security",
+    "android",
     "anti-scraping",
     "ai-bots",
     "code-review"

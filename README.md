@@ -1,13 +1,15 @@
 # claude-web-shield
 
-Plugin Claude Code untuk menjadikan keamanan website sebagai standar default di semua proyek: secure coding + audit, keamanan API, perbaikan celah tanpa merusak fitur, dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning).
+Plugin Claude Code untuk menjadikan keamanan aplikasi sebagai standar default di semua proyek: secure coding + audit untuk web, API, desktop (macOS/Electron/Tauri), dan mobile (Android/iOS), perbaikan celah tanpa merusak fitur, dan proteksi anti-clone (blokir bot AI, anti scraping, deteksi kloning).
 
-Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca bundle JS, dan mencoba ribuan payload dengan cepat. Jadi celah harus ditutup sebelum kode sampai production.
+Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca bundle JS, APK, dan binary aplikasi, lalu mencoba ribuan payload dengan cepat. Jadi celah harus ditutup sebelum kode sampai production, dan tidak ada secret yang aman disimpan di sisi client (frontend, APK, atau aplikasi desktop).
 
 | Komponen | Fungsi |
 | :- | :- |
 | `web-shield:secure-web` | Standar keamanan saat menulis kode, plus mode audit (Laravel, React/Vite, Next.js, Node, Go, Docker, Nginx, fitur AI/LLM) |
 | `web-shield:api-security` | Standar dan audit khusus API berbasis OWASP API Security Top 10 (2023): BOLA/IDOR, mass assignment, rate limit, JWT/Sanctum, GraphQL, webhook |
+| `web-shield:secure-desktop` | Standar dan audit aplikasi desktop (macOS native/SwiftUI via Xcode, Electron, Tauri): penyimpanan secret di Keychain, auto-update bertanda tangan, perintah sistem/operasi file aman, isolasi WebView/IPC, code signing/entitlement |
+| `web-shield:secure-mobile` | Standar dan audit aplikasi mobile (Android Kotlin/Java, iOS, Flutter, React Native): secret tidak di-embed di APK, komponen `exported`, storage terenkripsi, WebView, cleartext/TLS, permission |
 | `web-shield:safe-fix` | Alur memperbaiki celah tanpa merusak fitur: baseline test, test regresi, perubahan minimal, rilis bertahap, rollback |
 | `web-shield:pr-review` | Review pull request (GitHub) / merge request (GitLab): keamanan, kebenaran logika, dampak ke fitur, migrasi, performa, test. Temuan diverifikasi dengan file:baris dan skenario gagal; bisa dikirim sebagai komentar, atau jalan otomatis di CI |
 | `web-shield:anti-clone` | Blokir crawler dan agen AI, anti scraping, deteksi kloning, bukti hukum |
@@ -43,7 +45,7 @@ Uji end-to-end memakai [ego lite](https://github.com/citrolabs/ego-lite) (`ego-b
 
 | Kapan | Alat | Yang ditangkap |
 | :- | :- | :- |
-| Saat Claude menulis kode | `secure-web` + `api-security` (aturan) dan `security-guidance` (review otomatis) | Celah umum langsung diperbaiki di sesi yang sama |
+| Saat Claude menulis kode | `secure-web` + `api-security` + `secure-desktop`/`secure-mobile` (aturan) dan `security-guidance` (review otomatis) | Celah umum langsung diperbaiki di sesi yang sama |
 | Sebelum merge | `/web-shield:pr-review`, `/security-review` (bawaan Claude Code) | Review PR/MR menyeluruh; review keamanan branch saat ini |
 | Audit berkala | `/web-shield:secure-web audit`, `/web-shield:api-security audit` | Pola rawan, dependency, secret di riwayat git, OWASP Top 10 web dan API |
 | Saat memperbaiki | `/web-shield:safe-fix` | Memastikan fitur tetap jalan setelah patch |
@@ -85,7 +87,9 @@ Setelah itu buka sesi Claude Code baru, atau jalankan `/reload-plugins`.
 
 ## Pakai
 
-Otomatis: setiap kali Claude Code menulis atau me-review kode web, standar `secure-web` dipakai; untuk endpoint API ditambah `api-security`; saat memperbaiki celah, `safe-fix` dipakai. Saat menyiapkan website publik atau membahas scraping/bot AI, `anti-clone` dipakai. `security-guidance` berjalan di latar belakang di setiap repo git.
+Otomatis: setiap kali Claude Code menulis atau me-review kode web, standar `secure-web` dipakai; untuk endpoint API ditambah `api-security`; untuk aplikasi desktop (macOS/Electron/Tauri) dipakai `secure-desktop`, untuk aplikasi mobile (Android/iOS/Flutter/RN) dipakai `secure-mobile`; saat memperbaiki celah, `safe-fix` dipakai. Saat menyiapkan website publik atau membahas scraping/bot AI, `anti-clone` dipakai. `security-guidance` berjalan di latar belakang di setiap repo git.
+
+Peta cepat ancaman→kontrol untuk kelima permukaan (web, auth, API, desktop, mobile) ada di `plugins/web-shield/skills/secure-web/references/peta-ancaman-kontrol.md`.
 
 Manual:
 
@@ -95,6 +99,8 @@ Manual:
 | `/web-shield:secure-web audit https://domain.com` | Sama, ditambah cek security header dan file sensitif di domain tersebut |
 | `/web-shield:api-security audit` | Audit API: inventaris route, kandidat BOLA/mass assignment/JWT/rate limit, checklist OWASP API Top 10 |
 | `/web-shield:api-security audit https://api.domain.com` | Sama, ditambah uji live CORS, dokumentasi terbuka, GraphQL introspection, error verbose |
+| `/web-shield:secure-desktop audit` | Audit aplikasi desktop: scan pola rawan (secret di UserDefaults/localStorage, auto-update, perintah sistem, WebView/IPC, entitlement) |
+| `/web-shield:secure-mobile audit` | Audit aplikasi mobile: scan secret di APK, komponen `exported`, storage plaintext, WebView, cleartext/TLS |
 | `/web-shield:safe-fix` | Perbaiki temuan audit dengan baseline test dan laporan dampak |
 | `/web-shield:pr-review` | Review branch saat ini terhadap branch default |
 | `/web-shield:pr-review https://github.com/org/repo/pull/12` | Review PR GitHub (butuh `gh`); tambah `--comment` untuk mengirim komentar inline + ringkasan |
@@ -120,6 +126,8 @@ bash $S/secure-web/scripts/scan.sh /path/ke/proyek
 bash $S/secure-web/scripts/check-headers.sh https://domainanda.com
 bash $S/api-security/scripts/api-scan.sh /path/ke/proyek
 bash $S/api-security/scripts/api-probe.sh https://api.domainanda.com --protected /api/user,/api/orders --rate 30:/api/login
+bash $S/secure-desktop/scripts/scan-desktop.sh /path/ke/proyek    # app macOS/Electron/Tauri
+bash $S/secure-mobile/scripts/scan-mobile.sh /path/ke/proyek      # app Android/iOS/Flutter/RN
 bash $S/safe-fix/scripts/run-checks.sh baseline /path/ke/proyek   # sebelum perbaikan
 bash $S/safe-fix/scripts/run-checks.sh compare  /path/ke/proyek   # sesudah perbaikan
 bash $S/pr-review/scripts/pr-context.sh [url-pr/mr | --base origin/develop]   # konteks + sinyal risiko PR/MR
@@ -164,8 +172,10 @@ F=plugins/web-shield/skills/anti-clone/data/ai-bots-all.txt
 .claude-plugin/marketplace.json        marketplace "pace-tools"
 plugins/web-shield/
   .claude-plugin/plugin.json
-  skills/secure-web/                   SKILL.md, references/ (+ ai-features.md), scripts/scan.sh, scripts/check-headers.sh
+  skills/secure-web/                   SKILL.md, references/ (+ ai-features.md, peta-ancaman-kontrol.md), scripts/scan.sh, scripts/check-headers.sh
   skills/api-security/                 SKILL.md, references/, scripts/api-scan.sh, scripts/api-probe.sh
+  skills/secure-desktop/               SKILL.md, references/ (macos-swift, electron-tauri), scripts/scan-desktop.sh
+  skills/secure-mobile/                SKILL.md, references/ (android, ios-crossplatform), scripts/scan-mobile.sh
   skills/safe-fix/                     SKILL.md, references/, scripts/run-checks.sh
   skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitHub Actions, GitLab CI)
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/

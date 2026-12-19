@@ -9,7 +9,7 @@
     {
       "name": "web-shield",
       "source": "./plugins/web-shield",
-      "description": "Standar keamanan web + API (OWASP), review PR/MR, perbaikan celah tanpa merusak fitur, dan anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, dan Nginx"
+      "description": "Standar keamanan web, API, desktop, dan mobile (OWASP), review PR/MR, perbaikan celah tanpa merusak fitur, dan anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, Nginx, Swift/SwiftUI, Electron/Tauri, dan Android"
     },
     {
       "name": "bahasa-id",

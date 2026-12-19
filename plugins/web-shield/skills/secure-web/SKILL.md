@@ -13,8 +13,12 @@ Standar ini berlaku otomatis. Tujuannya: tidak ada kode web dari sesi ini yang m
 ## Skill pendamping
 
 - `web-shield:api-security`: aturan dan audit khusus API (OWASP API Top 10). Pakai juga saat menyentuh endpoint API.
+- `web-shield:secure-desktop`: aplikasi desktop (macOS native/SwiftUI, Electron, Tauri) — penyimpanan secret, auto-update, perintah sistem, WebView.
+- `web-shield:secure-mobile`: aplikasi mobile (Android, iOS, Flutter, React Native) — secret di APK, komponen exported, storage, WebView, TLS.
 - `web-shield:safe-fix`: wajib saat memperbaiki celah di kode yang sudah berjalan, agar fitur tidak rusak.
 - `web-shield:pr-review`: review pull request / merge request sebelum merge (GitHub, GitLab, atau branch lokal).
+
+Peta cepat ancaman→kontrol untuk kelima permukaan (web, auth, API, desktop, mobile): [references/peta-ancaman-kontrol.md](references/peta-ancaman-kontrol.md).
 - Plugin resmi `security-guidance` (dipasang oleh install.sh) me-review setiap edit dan commit Claude memakai panduan web-shield di `~/.claude/claude-security-guidance.md`. Kalau plugin itu memberi temuan, perbaiki dengan alur `safe-fix`.
 
 ## Mode kerja
