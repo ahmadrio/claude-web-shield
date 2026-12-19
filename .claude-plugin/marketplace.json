@@ -20,6 +20,11 @@
       "name": "e2e-ego",
       "source": "./plugins/e2e-ego",
       "description": "Uji end-to-end dengan ego lite / ego-browser (bukan Playwright): hemat memori dan CPU, skenario *.e2e.mjs berjalan berurutan sebagai tab"
+    },
+    {
+      "name": "dot-tools",
+      "source": "./plugins/dot-tools",
+      "description": "Standar & template kerja per jabatan DOT: project/delivery, product, engineering, design, QA, DevOps, sales, marketing, HR, finance (bahasa Indonesia)"
     }
   ]
 }

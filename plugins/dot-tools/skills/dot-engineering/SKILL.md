@@ -1,0 +1,32 @@
+---
+name: dot-engineering
+description: Konvensi rekayasa (engineering) DOT untuk developer dan tech lead — git flow, penamaan branch/commit, alur PR, dan definition of done. Gunakan saat memulai fitur baru, membuat branch/commit/PR, atau saat diminta "konvensi ngoding DOT", "git flow", "aturan commit", "definition of done", "standar PR".
+argument-hint: ""
+---
+
+# DOT · Engineering
+
+Konvensi kerja developer di DOT. Keamanan dan uji punya skill sendiri; skill ini soal cara kerja dan standar "selesai".
+
+## Keamanan & uji (jangan ditulis ulang di sini)
+- Keamanan web/API/desktop/mobile: `web-shield` (otomatis saat menulis/mereview kode).
+- Review PR/MR: `web-shield:pr-review`. Perbaikan celah tanpa merusak fitur: `web-shield:safe-fix`.
+- Uji E2E: `e2e-ego` (pakai ego lite, bukan Playwright). Rencana & kasus uji: `dot-qa`.
+- Desain UI: `impeccable`; aturan UX detail: `vectorlab-ux-skills`.
+
+## Git & branch
+- Branch dari `develop`: `feat/<ringkas>`, `fix/<ringkas>`, `chore/<ringkas>`, `hotfix/<ringkas>`.
+- Commit: Conventional Commits — `feat: ...`, `fix: ...`, `refactor: ...`, `docs: ...`, `test: ...`, `chore: ...`. Satu commit = satu perubahan logis.
+- Jangan commit secret, `.env`, atau file build. Lockfile di-commit.
+
+## Alur PR
+1. PR kecil dan fokus, judul pakai format commit, deskripsi berisi: apa, kenapa, cara uji, dampak.
+2. Lolos CI (lint, typecheck, test, build) sebelum minta review.
+3. Minimal satu reviewer; untuk perubahan sensitif (auth, pembayaran, migrasi), wajib review dari tech lead.
+4. Review memakai `web-shield:pr-review`.
+
+## Definition of Done
+Sebuah pekerjaan "selesai" bila: acceptance criteria terpenuhi (`dot-product`), ada test untuk jalur sah dan jalur gagal, lolos CI, aturan `web-shield` terpenuhi (validasi input, otorisasi per resource, rate limit untuk endpoint sensitif), tidak ada secret bocor, dokumentasi/README diperbarui bila perlu, dan sudah diuji manual untuk alur penting (login, bayar, upload).
+
+## Stack umum DOT
+Laravel, React/TypeScript, Go, dan aplikasi macOS (Swift) — ikuti referensi stack di `web-shield:secure-web` dan `web-shield:api-security`.

@@ -43,6 +43,26 @@ Uji end-to-end memakai [ego lite](https://github.com/citrolabs/ego-lite) (`ego-b
 
 `install.sh` juga memasang plugin resmi `ego` (skill `ego-browser`) dari [citrolabs/ego-lite](https://github.com/citrolabs/ego-lite), dan di macOS menjalankan installer resmi aplikasi ego lite kalau belum ada (setelah itu selesaikan onboarding di aplikasinya). Windows: unduh dari https://lite.ego.app/. Linux belum didukung. Hanya skill tanpa aplikasi: `WEB_SHIELD_SKIP_EGO_APP=1`. Karena belum ada versi Linux, suite ini untuk dijalankan di laptop, bukan runner CI Linux. Lewati pemasangan dengan `WEB_SHIELD_SKIP_E2E=1`.
 
+### Plugin pendamping: `dot-tools`
+
+Standar dan template kerja per jabatan di PT DOT Indonesia (ikut terpasang lewat `install.sh`). Satu skill per peran, dengan template siap pakai dalam bahasa Indonesia. Skill teknis menunjuk ke plugin yang sudah ada (`web-shield`, `e2e-ego`, `impeccable`) agar tidak ada duplikasi.
+
+| Skill | Untuk | Isi |
+| :- | :- | :- |
+| `dot-tools:dot-project` | PM / Delivery | Proposal, estimasi, timeline, status report, notulen, risk log |
+| `dot-tools:dot-product` | Product / BA | PRD, user story, acceptance criteria, backlog |
+| `dot-tools:dot-engineering` | Developer / Tech Lead | Git flow, commit, alur PR, definition of done (keamanan → `web-shield`) |
+| `dot-tools:dot-design` | UI/UX Designer | Design brief, handoff (buat/review UI → `impeccable`) |
+| `dot-tools:dot-qa` | QA / Tester | Test plan, test case, bug report (otomasi → `e2e-ego`) |
+| `dot-tools:dot-devops` | DevOps / SysAdmin | Runbook deploy, checklist rilis, postmortem |
+| `dot-tools:dot-sales` | Sales / Account | Quotation, surat penawaran, follow-up klien |
+| `dot-tools:dot-marketing` | Marketing / Content | Content brief, copy sosmed, artikel, checklist SEO |
+| `dot-tools:dot-hr` | HR / Rekrutmen | Job desc, panduan wawancara, screening, kerangka offer |
+| `dot-tools:dot-finance` | Finance / Admin | Invoice, budget proyek, laporan pengeluaran |
+| `rules/dot-tools.md` | — | Aturan global agar Claude memilih skill sesuai jenis pekerjaan |
+
+Template-nya standar software house dan dimaksudkan untuk disesuaikan dengan format asli DOT (proposal, invoice, PRD). Lewati pemasangan dengan `WEB_SHIELD_SKIP_DOT=1`.
+
 ### Lapisan perlindungan
 
 | Kapan | Alat | Yang ditangkap |
@@ -186,7 +206,10 @@ plugins/e2e-ego/
   skills/e2e-ego/                      SKILL.md, harness/ego-e2e.mjs, scripts/run-e2e.sh, templates/, references/
 plugins/bahasa-id/
   skills/bahasa-jelas/                 SKILL.md, references/ (kata baku, istilah teknis), scripts/cek-bahasa.sh + kamus.tsv
-rules/*.md (web-shield, bahasa-id, e2e-ego)  aturan global → ~/.claude/rules/
+plugins/dot-tools/
+  skills/dot-project, dot-product, dot-engineering, dot-design, dot-qa,
+         dot-devops, dot-sales, dot-marketing, dot-hr, dot-finance   (SKILL.md + template)
+rules/*.md (web-shield, bahasa-id, e2e-ego, dot-tools)  aturan global → ~/.claude/rules/
 install.sh
 assets/social-preview.png              gambar social preview GitHub + banner README
 ```

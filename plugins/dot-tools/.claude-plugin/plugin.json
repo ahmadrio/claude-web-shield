@@ -1,0 +1,23 @@
+{
+  "name": "dot-tools",
+  "description": "Standar dan template kerja per jabatan di PT DOT Indonesia: project/delivery, product/BA, engineering, design, QA, DevOps, sales, marketing, HR, dan finance. Skill teknis menunjuk ke web-shield, e2e-ego, dan impeccable agar tidak duplikatif.",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT",
+  "keywords": [
+    "project-management",
+    "product",
+    "qa",
+    "devops",
+    "sales",
+    "marketing",
+    "hr",
+    "finance",
+    "templates",
+    "bahasa-indonesia"
+  ]
+}

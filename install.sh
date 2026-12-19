@@ -6,7 +6,7 @@
 #
 # Yang dilakukan:
 #   1. menambahkan marketplace "pace-tools" dari GitHub (atau memperbaruinya)
-#   2. memasang / memperbarui plugin web-shield, bahasa-id, dan e2e-ego (scope user = semua proyek)
+#   2. memasang / memperbarui plugin web-shield, bahasa-id, e2e-ego, dan dot-tools (scope user = semua proyek)
 #   3. memasang plugin resmi Anthropic security-guidance (review keamanan otomatis tiap edit,
 #      tiap akhir giliran, dan tiap commit Claude), lalu mengisinya dengan standar web-shield:
 #        ~/.claude/claude-security-guidance.md   panduan untuk reviewer model
@@ -19,6 +19,7 @@
 #   WEB_SHIELD_SKIP_GUIDANCE=1   lewati langkah 3 (tidak memasang security-guidance)
 #   WEB_SHIELD_SKIP_BAHASA=1     jangan pasang plugin bahasa-id
 #   WEB_SHIELD_SKIP_E2E=1        jangan pasang plugin e2e-ego maupun ego lite
+#   WEB_SHIELD_SKIP_DOT=1        jangan pasang plugin dot-tools (standar/template per jabatan DOT)
 #   WEB_SHIELD_SKIP_EGO_APP=1    pasang skill ego-browser saja, tanpa mengunduh aplikasi ego lite
 #   WEB_SHIELD_SOURCE=...        sumber marketplace selain ahmadrio/claude-web-shield
 set -euo pipefail
@@ -81,6 +82,7 @@ fi
 PLUGINS="$PLUGIN"
 [ -z "${WEB_SHIELD_SKIP_BAHASA:-}" ] && PLUGINS="$PLUGINS bahasa-id"
 [ -z "${WEB_SHIELD_SKIP_E2E:-}" ] && PLUGINS="$PLUGINS e2e-ego"
+[ -z "${WEB_SHIELD_SKIP_DOT:-}" ] && PLUGINS="$PLUGINS dot-tools"
 for P in $PLUGINS; do
   say "Plugin $P"
   if claude plugin list 2>/dev/null | grep -q "$P@$MARKETPLACE"; then
@@ -164,6 +166,7 @@ say "Aturan global"
 install_file rules/web-shield.md "$CLAUDE_DIR/rules/web-shield.md"
 [ -z "${WEB_SHIELD_SKIP_BAHASA:-}" ] && install_file rules/bahasa-id.md "$CLAUDE_DIR/rules/bahasa-id.md"
 [ -z "${WEB_SHIELD_SKIP_E2E:-}" ] && install_file rules/e2e-ego.md "$CLAUDE_DIR/rules/e2e-ego.md"
+[ -z "${WEB_SHIELD_SKIP_DOT:-}" ] && install_file rules/dot-tools.md "$CLAUDE_DIR/rules/dot-tools.md"
 
 cat <<EOF
 
@@ -174,6 +177,7 @@ Selesai. Buka sesi Claude Code baru (atau jalankan /reload-plugins), lalu coba:
   /web-shield:pr-review [url-pr/mr]     review pull request / merge request
   /bahasa-id:bahasa-jelas [file]        rapikan tulisan bahasa Indonesia agar jelas dan baku
   /e2e-ego:e2e-ego init | run           uji E2E dengan ego lite (bukan Playwright)
+  /dot-tools:dot-project proposal       template & standar kerja per jabatan DOT (project, sales, hr, finance, dll.)
   /web-shield:anti-clone clone          pasang proteksi anti-clone
   /security-review                      review keamanan branch saat ini (bawaan Claude Code)
 security-guidance berjalan otomatis di setiap proyek git. Review berbasis model memakai kuota Claude;
