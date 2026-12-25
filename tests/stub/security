@@ -7,14 +7,19 @@ case "$c" in
   find-identity) n=0; echo "Policy: Code Signing"; echo "  Matching identities"
     while IFS='|' read -r h nm; do [ -n "$h" ] && n=$((n+1)) && echo "  $n) $h \"$nm\" (CSSMERR_TP_NOT_TRUSTED)"; done < <(cat "$d/identitas" 2>/dev/null)
     echo "     $n identities found"; echo; echo "  Valid identities only"; echo "     0 valid identities found" ;;
-  add-generic-password) arg -w "$@" > "$d/sandi" ;;
-  find-generic-password) [ -s "$d/sandi" ] && cat "$d/sandi" || exit 44 ;;
+  add-generic-password) case "$*" in *sparkle-project*) echo "$(arg -a "$@")|$(arg -w "$@")" >> "$d/sparkle" ;; *) arg -w "$@" > "$d/sandi" ;; esac ;;
+  find-generic-password) case "$*" in *sparkle-project*) [ -z "${STUB_TOLAK_SPARKLE:-}" ] || exit 1; grep "^$(arg -a "$@")|" "$d/sparkle" | cut -d'|' -f2-; exit ;; esac
+    [ -s "$d/sandi" ] && cat "$d/sandi" || exit 44 ;;
   delete-generic-password) rm -f "$d/sandi" ;;
   import) p12="$1"; pw="$(arg -P "$@")"
     openssl pkcs12 -in "$p12" -passin "pass:$pw" -nokeys -clcerts 2>/dev/null > "$d/c.pem" || exit 1
     h="$(openssl x509 -in "$d/c.pem" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')"
     nm="$(openssl x509 -in "$d/c.pem" -noout -subject -nameopt multiline | sed -n 's/.*commonName *= //p')"
+    openssl pkcs12 -in "$p12" -passin "pass:$pw" -nocerts -nodes 2>/dev/null > "$d/k.pem"
     echo "$h|$nm" >> "$d/identitas" ;;
-  export) [ -n "${STUB_TOLAK:-}" ] && exit 1; echo "p12 tiruan" > "$(arg -o "$@")" ;;
+  # Hanya berisi sertifikat terakhir yang diimpor, seperti ekspor yang tidak lengkap.
+  export) [ -n "${STUB_TOLAK:-}" ] && exit 1; openssl pkcs12 -export -inkey "$d/k.pem" -in "$d/c.pem" -passout "pass:$(arg -P "$@")" -out "$(arg -o "$@")" ;;
+  dump-keychain) while IFS='|' read -r a _; do printf 'keychain: "%s"\n    "acct"<blob>="%s"\n    "svce"<blob>="https://sparkle-project.org"\n' "$1" "$a"; done < <(cat "$d/sparkle" 2>/dev/null)
+    printf 'keychain: "%s"\n    "acct"<blob>="orang"\n    "svce"<blob>="layanan lain"\n' "$1" ;;
   *) exit 1 ;;
 esac

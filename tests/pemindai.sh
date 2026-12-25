@@ -76,6 +76,10 @@ cek "Sparkle: feed HTTP ditolak" ya "$(memuat "$K" "SUFeedURL bukan HTTPS")"
 cek "Sparkle: kunci publik wajib" ya "$(memuat "$K" "SUPublicEDKey kosong")"
 cek "Sparkle: pasang otomatis wajib" ya "$(memuat "$K" "SUAutomaticallyUpdate belum YES")"
 cek "Sparkle: cek otomatis dikenali" ya "$(memuat "$K" "SUEnableAutomaticChecks = YES")"
+printf 'plutil -replace SUPublicEDKey -string "$K" x\nIDENTITAS="${ID:-App Signing}"\ncodesign --sign "$IDENTITAS" x\n' > "$P/bungkus.sh"
+cek "Sparkle: kunci publik dari skrip build diterima" ya "$(memuat "$(bash "$STD" "$P")" "SUPublicEDKey diisi skrip build")"
+printf 'for name in "A Signing" "B Dev"; do security find-identity | grep "$name" && IDENTITY="$name"; done\ncodesign --sign "$IDENTITY" x\n' > "$B/scripts/build.sh"
+cek "sertifikat cadangan di skrip build diperingatkan" ya "$(memuat "$(bash "$STD" "$B")" "beberapa sertifikat cadangan")"
 cek "bukan proyek macOS" 2 "$(mkdir "$T/web"; echo '{}' > "$T/web/package.json"; bash "$STD" "$T/web" >/dev/null; echo $?)"
 
 # ---------- run-checks untuk Swift ----------

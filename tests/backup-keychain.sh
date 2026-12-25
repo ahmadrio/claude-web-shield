@@ -69,13 +69,29 @@ sleep 1; PACE_KEYCHAIN_BACKUP_KEEP=2 bash "$B" cadangkan >/dev/null 2>&1
 cek "menyimpan sejumlah cadangan terbaru" 2 "$(find "$PACE_KEYCHAIN_BACKUP_DIR" -name 'keychain-*.tar.enc' | grep -c .)"
 cek "cadangan sertifikat dan berkas user tetap ada" "ya ya" "$(ada "$F") $(ada "$PACE_KEYCHAIN_BACKUP_DIR/catatan.txt")"
 
-if [ "$(uname -s)" != Darwin ]; then
-  echo "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|Lama Signing" >> "$STUB_DIR/identitas"
-  bash "$B" cek >/dev/null; cek "cek: sertifikat lama belum dicadangkan" 1 "$?"
-  bash "$B" cadangkan >/dev/null; bash "$B" cek >/dev/null; cek "cek: salinan keychain saja belum cukup" 1 "$?"
+# Isi .p12 dibaca dari berkasnya, bukan dari daftar.
+cek "uji menampilkan isi .p12" ya "$(bash "$B" uji "$F" | grep -q '^  Uji Signing$' && echo ya || echo tidak)"
+
+# Kunci update Sparkle ikut wajib dicadangkan.
+KUNCI_SPARKLE="$(openssl rand -base64 64 | tr -d '\n')"
+security add-generic-password -a id.uji.app -s https://sparkle-project.org -w "$KUNCI_SPARKLE" "$PACE_KEYCHAIN"
+cek "cek: kunci Sparkle belum dicadangkan" ya "$(bash "$B" cek | grep -q 'BELUM  Kunci update Sparkle (id.uji.app)' && echo ya || echo tidak)"
+
+if [ "$(uname -s)" != Darwin ]; then # ekspor .p12 di macOS memunculkan dialog, jadi hanya diuji dengan tiruan
   STUB_TOLAK=1 bash "$B" cadangkan --p12 >/dev/null 2>&1; cek "ekspor .p12 ditolak: dilaporkan gagal" 1 "$?"
-  sleep 1; bash "$B" cadangkan --p12 >/dev/null; cek "cadangkan --p12" 0 "$?"
+  sleep 1; STUB_TOLAK_SPARKLE=1 bash "$B" cadangkan --p12 >/dev/null 2>&1; cek "kunci Sparkle ditolak: dilaporkan gagal" 1 "$?"
+  bash "$B" cek >/dev/null; cek "cek: tetap belum" 1 "$?"
+  sleep 1; KELUAR="$(bash "$B" cadangkan --p12 2>&1)"; cek "cadangkan --p12" 0 "$?"
+  cek "kunci Sparkle tidak tampil di layar" tidak "$(grep -qF "$KUNCI_SPARKLE" <<<"$KELUAR" && echo ya || echo tidak)"
   bash "$B" cek >/dev/null; cek "cek: semua sudah dicadangkan" 0 "$?"
+  S="$(find "$PACE_KEYCHAIN_BACKUP_DIR" -name 'sertifikat-semua-*.tar.enc' | sort | tail -n 1)"
+  bash "$B" pulihkan "$S" "$T/pulih sertifikat" >/dev/null
+  cek "kunci Sparkle kembali utuh" "$KUNCI_SPARKLE" "$(cat "$T/pulih sertifikat/sparkle-id.uji.app.txt")"
+
+  echo "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|Lama Signing" >> "$STUB_DIR/identitas"
+  sleep 1; KELUAR="$(bash "$B" cadangkan --p12 2>&1)"; cek "sertifikat yang tidak ikut di .p12 ketahuan" 1 "$?"
+  cek "namanya disebut" ya "$(grep -q '^  Lama Signing$' <<<"$KELUAR" && echo ya || echo tidak)"
+  cek "cek: hanya yang tidak ikut yang BELUM" "BELUM  Lama Signing" "$(bash "$B" cek | grep '^BELUM' | cut -d'(' -f1 | sed 's/ *$//')"
 fi
 
 echo; echo "backup-keychain: $LULUS lulus, $GAGAL gagal"

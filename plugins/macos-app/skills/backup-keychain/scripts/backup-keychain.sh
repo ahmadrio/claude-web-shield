@@ -4,8 +4,8 @@
 #
 #   backup-keychain.sh siapkan              buat kata sandi cadangan (sekali; dijalankan USER di Terminal)
 #   backup-keychain.sh cadangkan            cadangkan login keychain utuh (tanpa dialog)
-#   backup-keychain.sh cadangkan --p12      + ekspor semua sertifikat sebagai .p12 (macOS meminta izin per kunci)
-#                                           wajib sekali untuk sertifikat yang sudah ada
+#   backup-keychain.sh cadangkan --p12      + ekspor semua sertifikat (.p12) dan kunci update Sparkle
+#                                           (macOS meminta izin per kunci; wajib sekali untuk yang sudah ada)
 #   backup-keychain.sh cek [nama ...]       apakah setiap sertifikat sudah dicadangkan? (exit 1 kalau belum)
 #   backup-keychain.sh uji [berkas]         buka cadangan terbaru dan cocokkan checksum-nya
 #   backup-keychain.sh pulihkan <berkas> [folder]   buka cadangan ke folder (dijalankan USER di Terminal)
@@ -58,6 +58,38 @@ sertifikat() {
     | sed -n 's/^ *[0-9]*) \([0-9A-F]\{40\}\) "\(.*\)".*$/\1	\2/p' | sort -u
 }
 
+# Kunci update Sparkle (EdDSA): "sparkle:akun<TAB>nama". Hanya membaca atribut, bukan isinya.
+SPARKLE="https://sparkle-project.org"
+kunci_sparkle() {
+  security dump-keychain "$KEYCHAIN" 2>/dev/null | awk -v s="$SPARKLE" '
+    function keluar() { if (svc == s && a != "") print "sparkle:" a "\tKunci update Sparkle (" a ")"; a=""; svc="" }
+    function nilai(x) { sub(/^[^=]*="/, "", x); sub(/"$/, "", x); return x }
+    /^keychain:/ { keluar() }
+    /"acct"<blob>="/ { a=nilai($0) }
+    /"svce"<blob>="/ { svc=nilai($0) }
+    END { keluar() }' | sort -u
+}
+wajib_cadang() { sertifikat; kunci_sparkle; }
+
+# isi_p12 <berkas> <berkas-sandi>: "SHA1<TAB>nama" untuk setiap sertifikat yang kunci privatnya benar-benar ikut.
+isi_p12() {
+  local d="$TMP/urai" f p
+  rm -rf "$d"; mkdir "$d"
+  "$OPENSSL" pkcs12 -in "$1" -passin "file:$2" -nodes > "$d/semua" 2>/dev/null || { rm -rf "$d"; return 1; }
+  awk -v d="$d" '/^-----BEGIN CERTIFICATE-----/ { n++; f=d "/c" n } /^-----BEGIN .*PRIVATE KEY-----/ { m++; f=d "/k" m }
+    f != "" { print > f } /^-----END / { if (f != "") close(f); f="" }' "$d/semua"
+  : > "$d/publik"
+  for f in "$d"/k*; do [ -f "$f" ] && "$OPENSSL" pkey -in "$f" -pubout 2>/dev/null | shasum -a 256 >> "$d/publik"; done
+  for f in "$d"/c*; do
+    [ -f "$f" ] || continue
+    p="$("$OPENSSL" x509 -in "$f" -noout -pubkey 2>/dev/null | shasum -a 256)"
+    grep -qF "$p" "$d/publik" || continue
+    printf '%s\t%s\n' "$("$OPENSSL" x509 -in "$f" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')" \
+      "$("$OPENSSL" x509 -in "$f" -noout -subject -nameopt multiline | sed -n 's/^ *commonName *= //p' | head -n 1)"
+  done
+  rm -rf "$d"
+}
+
 # kunci <folder-isi> <berkas-tujuan>: arsipkan, enkripsi, buka lagi untuk memastikan utuh, baru beri nama akhir.
 kunci() {
   local isi="$1" tujuan="$2" sebagian
@@ -84,7 +116,7 @@ keterangan() { # berkas daftar-sertifikat
     echo "Mac      : $(scutil --get ComputerName 2>/dev/null || hostname)"
     echo "SHA-256  : $(sha "$1")"
     echo
-    echo "Sertifikat di dalamnya:"
+    echo "Sertifikat dan kunci di dalamnya:"
     if [ -s "$2" ]; then sed 's/^/  /' "$2"; else echo "  (tidak ada)"; fi
     echo
     echo "Memulihkan (butuh kata sandi cadangan, simpan di aplikasi Passwords atau password manager):"
@@ -98,10 +130,14 @@ petunjuk_isi() {
   cat > "$1/BACA-SAYA.txt" <<'EOF'
 Folder ini berisi salah satu dari:
   sertifikat.p12     sertifikat penanda tangan aplikasi, sandinya ada di sandi-p12.txt
+  sparkle-AKUN.txt   kunci privat update Sparkle untuk AKUN itu
   login.keychain-db  salinan login keychain, terbuka dengan password login Mac lama
 
 Memasang sertifikat di Mac baru:
   security import sertifikat.p12 -k ~/Library/Keychains/login.keychain-db -P "$(cat sandi-p12.txt)" -T /usr/bin/codesign
+
+Memasang kunci Sparkle di Mac baru (generate_keys ada di paket Sparkle):
+  generate_keys --account AKUN -f sparkle-AKUN.txt
 
 Membuka keychain lama: salin login.keychain-db dengan nama lain (misalnya lama.keychain-db),
 klik dua kali supaya muncul di Keychain Access, lalu buka dengan password login Mac lama.
@@ -134,7 +170,7 @@ case "${1:-}" in
     P12=""; [ "${2:-}" = "--p12" ] && P12=1
     wajib_sandi; wajib_tujuan; folder_sementara
     [ -f "$KEYCHAIN" ] || gagal "keychain tidak ditemukan: $KEYCHAIN"
-    sertifikat > "$TMP/daftar"
+    wajib_cadang > "$TMP/daftar"
     # Keychain bisa berubah saat disalin: ulangi sampai salinannya sama dengan aslinya.
     for i in 1 2 3; do
       cp "$KEYCHAIN" "$TMP/isi/login.keychain-db"
@@ -158,10 +194,30 @@ case "${1:-}" in
          || [ ! -s "$TMP/isi/sertifikat.p12" ]; then
         gagal "ekspor sertifikat ditolak atau dibatalkan. Salinan keychain di atas tetap tersimpan, tetapi sertifikatnya belum punya cadangan .p12."
       fi
+      # Yang dicatat adalah isi berkasnya, bukan apa yang seharusnya ada.
+      if isi_p12 "$TMP/isi/sertifikat.p12" "$TMP/isi/sandi-p12.txt" > "$TMP/isi-p12" && [ -s "$TMP/isi-p12" ]; then
+        sertifikat | while IFS="$(printf '\t')" read -r h n; do grep -qF "$h" "$TMP/isi-p12" && printf '%s\t%s\n' "$h" "$n"; done > "$TMP/tersimpan" || true
+      else
+        echo "PERINGATAN: isi .p12 tidak bisa diperiksa otomatis; daftar diambil dari keychain." >&2
+        sertifikat > "$TMP/tersimpan"
+      fi
+      kunci_sparkle > "$TMP/sparkle"
+      while IFS="$(printf '\t')" read -r h n; do
+        [ -n "$h" ] || continue
+        a="${h#sparkle:}"; f="$TMP/isi/sparkle-$(printf '%s' "$a" | tr -c 'A-Za-z0-9._-' '_').txt"
+        # Isinya langsung ke folder yang akan dienkripsi, tidak pernah ke layar.
+        if security find-generic-password -a "$a" -s "$SPARKLE" -w "$KEYCHAIN" > "$f" 2>/dev/null && [ -s "$f" ]; then
+          printf '%s\t%s\n' "$h" "$n" >> "$TMP/tersimpan"
+        else rm -f "$f"; fi
+      done < "$TMP/sparkle"
       petunjuk_isi "$TMP/isi"
       kunci "$TMP/isi" "$TUJUAN/sertifikat-semua-$CAP.tar.enc"
-      keterangan "$TUJUAN/sertifikat-semua-$CAP.tar.enc" "$TMP/daftar"
-      echo "$(grep -c . "$TMP/daftar" || true) sertifikat tersimpan: $TUJUAN/sertifikat-semua-$CAP.tar.enc"
+      keterangan "$TUJUAN/sertifikat-semua-$CAP.tar.enc" "$TMP/tersimpan"
+      echo "$(grep -c . "$TMP/tersimpan" || true) dari $(grep -c . "$TMP/daftar" || true) sertifikat dan kunci tersimpan: $TUJUAN/sertifikat-semua-$CAP.tar.enc"
+      if [ "$(grep -c . "$TMP/tersimpan" || true)" -lt "$(grep -c . "$TMP/daftar" || true)" ]; then
+        echo "BELUM IKUT:"; while IFS="$(printf '\t')" read -r h n; do grep -qF "$h" "$TMP/tersimpan" || echo "  $n"; done < "$TMP/daftar"
+        gagal "ulangi cadangkan --p12 dan pilih Allow di semua dialog"
+      fi
     fi ;;
 
   simpan-p12) # internal, dipakai buat-sertifikat.sh: simpan-p12 <berkas.p12> <berkas-sandi> <nama> <sha1>
@@ -178,7 +234,7 @@ case "${1:-}" in
   siap) wajib_sandi; wajib_tujuan ;; # internal: gagal kalau cadangan belum bisa dibuat
 
   cek)
-    shift; folder_sementara; sertifikat > "$TMP/daftar"
+    shift; folder_sementara; wajib_cadang > "$TMP/daftar"
     BELUM=0; ADA=0
     while IFS="$(printf '\t')" read -r h n; do
       [ -n "$h" ] || continue
@@ -192,7 +248,7 @@ case "${1:-}" in
     done < "$TMP/daftar"
     if [ "$ADA" -eq 0 ]; then echo "Tidak ada sertifikat penanda tangan${1:+ bernama \"$*\"} di keychain ini."; [ $# -eq 0 ]; exit; fi
     if [ "$BELUM" -gt 0 ]; then
-      echo; echo "$BELUM sertifikat belum dicadangkan. Kalau hilang, pengguna tidak bisa menerima update otomatis lagi."
+      echo; echo "$BELUM sertifikat atau kunci belum dicadangkan. Kalau hilang, pengguna tidak bisa menerima update otomatis lagi."
       echo "Jalankan: bash \"$SENDIRI\" cadangkan --p12"
       exit 1
     fi
@@ -208,7 +264,14 @@ case "${1:-}" in
     fi
     [ -f "$B" ] || gagal "belum ada cadangan di $TUJUAN"
     buka "$B" "$TMP/periksa" || gagal "tidak bisa dibuka atau isinya rusak: $B"
-    echo "Utuh: $(basename "$B")"; (cd "$TMP/periksa" && for f in *; do case "$f" in CHECKSUM|sandi*) ;; *) echo "  $f" ;; esac; done) ;;
+    echo "Utuh: $(basename "$B")"
+    (cd "$TMP/periksa" && for f in *; do case "$f" in CHECKSUM|sandi*|BACA*) ;; *) echo "  $f" ;; esac; done)
+    if [ -f "$TMP/periksa/sertifikat.p12" ]; then
+      echo "Sertifikat di dalam .p12, lengkap dengan kunci privatnya:"
+      if isi_p12 "$TMP/periksa/sertifikat.p12" "$TMP/periksa/sandi-p12.txt" > "$TMP/isi-p12" && [ -s "$TMP/isi-p12" ]; then
+        cut -f2 "$TMP/isi-p12" | sort | sed 's/^/  /'
+      else gagal "isi .p12 tidak bisa dibaca"; fi
+    fi ;;
 
   pulihkan)
     B="${2:-}"; [ -f "$B" ] || B="$TUJUAN/${2:-}"

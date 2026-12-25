@@ -22,7 +22,7 @@ B="${CLAUDE_SKILL_DIR}/scripts/backup-keychain.sh"
 | `bash "$B" cadangkan --p12` | User, atau Claude setelah memberi tahu user | Sekali, untuk sertifikat yang sudah ada. macOS menampilkan dialog izin untuk setiap kunci |
 | `bash "$B" cadangkan` | Claude boleh | Salinan login keychain utuh, tanpa dialog |
 | `bash "$B" cek ["Nama App Signing"]` | Claude boleh | Sudah dicadangkan atau belum. Wajib sebelum rilis |
-| `bash "$B" uji` | Claude boleh | Membuka cadangan terbaru untuk memastikan utuh |
+| `bash "$B" uji` | Claude boleh | Membuka cadangan terbaru, memastikan utuh, dan menampilkan sertifikat di dalamnya |
 | `bash "$B" pulihkan <berkas>` | **User, di Terminal** | Di Mac baru |
 
 Saat meminta user menjalankan sesuatu, tulis path lengkap skripnya supaya tinggal disalin.
@@ -46,6 +46,5 @@ Skrip ini mencadangkan sertifikat **sebelum** memasangnya di keychain, dan menol
 ## Yang ikut tercadang
 
 - `cadangkan`: login keychain utuh (sertifikat, kunci, kata sandi yang disimpan aplikasi). Sepuluh salinan terbaru disimpan. Isinya terbuka dengan password login Mac lama.
-- `cadangkan --p12` dan `buat-sertifikat.sh`: sertifikat sebagai `.p12`, bisa dipasang di Mac mana pun, dan tidak pernah dihapus otomatis. Hanya ini yang dihitung `cek`.
+- `cadangkan --p12` dan `buat-sertifikat.sh`: sertifikat sebagai `.p12` dan kunci update Sparkle. Bisa dipasang di Mac mana pun dan tidak pernah dihapus otomatis. Hanya ini yang dihitung `cek`, dan daftarnya diambil dari isi berkas yang benar-benar tersimpan.
 - **Tidak ikut:** iCloud Keychain (kata sandi Safari, passkey). Itu sudah disinkronkan Apple.
-- Kunci EdDSA Sparkle ikut di salinan login keychain. Untuk `.p12`-nya tidak ada; ekspor terpisah dengan `generate_keys -x`, simpan hanya di dalam arsip terenkripsi.

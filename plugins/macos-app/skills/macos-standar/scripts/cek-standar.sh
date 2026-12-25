@@ -69,8 +69,9 @@ elif [ "$JENIS" = tauri ]; then
   if ada '"pubkey"[[:space:]]*:[[:space:]]*"[^"]+' '*.json' '*.json5'; then lulus "kunci publik updater terisi"; else gagal "pubkey updater kosong: update tidak bisa diverifikasi"; fi
 elif [ -n "$(nilai_plist SUFeedURL)" ] || ada 'import Sparkle' '*.swift'; then
   F="$(nilai_plist SUFeedURL | head -1)"
-  case "$F" in https://*) lulus "Sparkle, feed HTTPS" ;; "") periksa "Sparkle tanpa SUFeedURL di Info.plist (diisi lewat kode?)" ;; *) gagal "SUFeedURL bukan HTTPS: $F" ;; esac
-  if [ -n "$(nilai_plist SUPublicEDKey)" ]; then lulus "SUPublicEDKey terisi"; else gagal "SUPublicEDKey kosong: update tidak diverifikasi"; fi
+  SKRIP=""; ada 'SUPublicEDKey' '*.sh' Makefile && SKRIP=1
+  case "$F" in https://*) lulus "Sparkle, feed HTTPS" ;; "") periksa "SUFeedURL tidak ada di Info.plist; pastikan skrip build mengisinya dengan alamat HTTPS" ;; *) gagal "SUFeedURL bukan HTTPS: $F" ;; esac
+  if [ -n "$(nilai_plist SUPublicEDKey)" ]; then lulus "SUPublicEDKey terisi"; elif [ -n "$SKRIP" ]; then lulus "SUPublicEDKey diisi skrip build"; else gagal "SUPublicEDKey kosong: update tidak diverifikasi"; fi
   for k in SUEnableAutomaticChecks SUAutomaticallyUpdate; do
     if [ "$(nilai_plist $k | head -1)" = true ]; then lulus "$k = YES"; else gagal "$k belum YES: update belum otomatis"; fi
   done
@@ -108,7 +109,8 @@ if [ -n "$KUNCI" ]; then gagal "berkas kunci ada di repo: $(printf '%s' "$KUNCI"
 if ada 'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' '*.swift' '*.plist' '*.sh' '*.js' '*.ts' '*.json' '*.rs'; then gagal "token GitHub tertanam. Pakai repo rilis publik, lalu cabut token itu"; fi
 if [ "$JENIS" = swift ]; then
   if ada 'codesign|CODE_SIGN_IDENTITY|DEVELOPMENT_TEAM' '*.sh' '*.command' 'Makefile' '*.pbxproj' '*.yml'; then
-    if ada '(Signing|Developer ID|SIGN_ID|IDENTITY)[^=]*="?[^-" ]' '*.sh' '*.command' 'Makefile' || ada 'CODE_SIGN_IDENTITY = "?[^-"; ]' '*.pbxproj'; then lulus "identitas penanda tangan tetap"
+    if ada '(Signing|Developer ID|SIGN_ID|IDENTIT(Y|AS))[^=]*="?[^-" ]' '*.sh' '*.command' 'Makefile' || ada 'CODE_SIGN_IDENTITY = "?[^-"; ]' '*.pbxproj'; then lulus "identitas penanda tangan tetap"
+      ada 'for [A-Za-z_]+ in "[^"]+" "' '*.sh' && ada 'find-identity' '*.sh' && periksa "ada beberapa sertifikat cadangan di skrip build: kalau yang utama tidak ada, rilis memakai sertifikat lain dan ditolak pembaru"
     else periksa "build tampaknya ditandatangani ad-hoc: update dan izin privasi tidak akan bertahan antar versi"; fi
   else gagal "tidak ada langkah penandatanganan (codesign)"; fi
 fi
