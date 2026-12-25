@@ -91,6 +91,23 @@ hook hook-akhir '{"session_id":"sesi1","reason":"prompt_input_exit"}'
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do [ "$(hidup "$WEB2")" = tidak ] && break; sleep 1; done
 cek "mati otomatis saat sesi berakhir" tidak "$(hidup "$WEB2")"
 
+# ---------- docker compose (perintah docker tiruan) ----------
+mkdir -p "$T/bin"; : > "$T/kontainer"; echo 'services: {}' > "$P/compose.yml"
+cat > "$T/bin/docker" <<EOF
+#!/bin/bash
+case "\$1" in
+  ps) cat "$T/kontainer" ;;
+  stop) shift; for i in "\$@"; do grep -v "^\$i" "$T/kontainer" > "$T/k2"; mv "$T/k2" "$T/kontainer"; echo "\$i" >> "$T/dihentikan"; done ;;
+esac
+EOF
+chmod +x "$T/bin/docker"
+PATH="$T/bin:$PATH" hook hook-mulai '{"session_id":"dok","source":"startup"}'
+printf 'aaa111\tproyek-db\t%s\nbbb222\tlain-db\t%s\n' "$P" "$LUAR" > "$T/kontainer"
+cek "container baru terdeteksi walau awalnya kosong" ya "$(PATH="$T/bin:$PATH" bash "$S" daftar --root "$P" --sesi dok | grep -q 'proyek-db' && echo ya || echo tidak)"
+PATH="$T/bin:$PATH" bash "$S" stop --root "$P" --sesi dok >/dev/null
+cek "hanya container proyek yang dihentikan" aaa111 "$(cat "$T/dihentikan" 2>/dev/null)"
+rm -f "$P/compose.yml"
+
 # ---------- pengaman ----------
 lepas "$P" python3 -m http.server "$(port)" --bind 127.0.0.1; WEB3=$PID; sleep 1
 rm -rf "$T/state"

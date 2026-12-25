@@ -24,12 +24,12 @@ Konvensi kerja developer di DOT. Keamanan dan uji punya skill sendiri; skill ini
 
 ## Alur PR
 1. PR kecil dan fokus, judul pakai format commit, deskripsi berisi: apa, kenapa, cara uji, dampak.
-2. Lolos CI (lint, typecheck, test, build) sebelum minta review.
+2. Lolos lint, typecheck, test, dan build sebelum minta review: di laptop lewat `run-checks.sh` (`web-shield:safe-fix`), atau GitLab CI kalau proyeknya sudah memakainya. Jangan memasang GitHub Actions.
 3. Minimal satu reviewer; untuk perubahan sensitif (auth, pembayaran, migrasi), wajib review dari tech lead.
 4. Review memakai `web-shield:pr-review`.
 
 ## Definition of Done
-Sebuah pekerjaan "selesai" bila: acceptance criteria terpenuhi (`dot-product`), ada test untuk jalur sah dan jalur gagal, lolos CI, aturan `web-shield` terpenuhi (validasi input, otorisasi per resource, rate limit untuk endpoint sensitif), tidak ada secret bocor, error yang terlihat pengguna punya nomor di `errors.json`, dokumentasi/README diperbarui bila perlu, dan sudah diuji manual untuk alur penting (login, bayar, upload).
+Sebuah pekerjaan "selesai" bila: acceptance criteria terpenuhi (`dot-product`), ada test untuk jalur sah dan jalur gagal, lolos semua pemeriksaan, aturan `web-shield` terpenuhi (validasi input, otorisasi per resource, rate limit untuk endpoint sensitif), tidak ada secret bocor, error yang terlihat pengguna punya nomor di `errors.json`, dokumentasi/README diperbarui bila perlu, dan sudah diuji manual untuk alur penting (login, bayar, upload).
 
 ## Stack umum DOT
 Laravel, React/TypeScript, Go, dan aplikasi macOS (Swift) — ikuti referensi stack di `web-shield:secure-web` dan `web-shield:api-security`.

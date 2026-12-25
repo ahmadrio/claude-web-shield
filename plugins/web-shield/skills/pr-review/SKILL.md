@@ -1,8 +1,8 @@
 ---
 name: pr-review
-description: Review pull request (GitHub) atau merge request (GitLab) secara menyeluruh seperti reviewer senior - kebenaran logika, keamanan (standar web-shield dan OWASP API), dampak ke fitur yang sudah berjalan, migrasi database, performa, dan test - dengan temuan yang sudah diverifikasi, berisi file dan baris, skenario gagal, dan saran perbaikan. Gunakan saat diminta "review PR", "review MR", "cek pull request", "cek merge request", "layak merge?", "code review branch ini", saat diberi link PR/MR, atau saat dijalankan dari CI (GitHub Actions / GitLab CI).
+description: Review pull request (GitHub) atau merge request (GitLab) secara menyeluruh seperti reviewer senior - kebenaran logika, keamanan (standar web-shield dan OWASP API), dampak ke fitur yang sudah berjalan, migrasi database, performa, dan test - dengan temuan yang sudah diverifikasi, berisi file dan baris, skenario gagal, dan saran perbaikan. Gunakan saat diminta "review PR", "review MR", "cek pull request", "cek merge request", "layak merge?", "code review branch ini", saat diberi link PR/MR, atau saat dijalankan dari GitLab CI.
 argument-hint: "[url-pr/mr | nomor | kosong=branch saat ini] [--comment] [--output file.md] [--en]"
-allowed-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git merge-base:*), Bash(git rev-parse:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(glab mr view:*), Bash(glab mr diff:*), mcp__github_inline_comment__create_inline_comment
+allowed-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git merge-base:*), Bash(git rev-parse:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(glab mr view:*), Bash(glab mr diff:*)
 ---
 
 # PR / MR Review
@@ -25,7 +25,7 @@ Tujuan review: perubahan ini aman di-merge tanpa membuka celah dan tanpa merusak
 ## Alur
 
 ### 1. Kumpulkan konteks
-Kalau folder `.web-shield-pr/` sudah ada di root repo (disiapkan CI), pakai isinya. Kalau belum:
+Kalau folder `.web-shield-pr/` sudah ada di root repo (disiapkan GitLab CI), pakai isinya. Kalau belum:
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/pr-context.sh" <target>
@@ -94,4 +94,4 @@ Untuk Blocker dan Major, sertakan potongan kode perbaikan singkat. Nada: lugas d
 Kalau tidak ada temuan, katakan dengan jelas dan sebutkan apa saja yang sudah dicek. Jangan mengarang temuan agar terlihat teliti.
 
 ### 8. Kirim (hanya dengan `--comment` atau atas permintaan user)
-Ikuti [references/posting.md](references/posting.md): komentar inline untuk Blocker/Major/Minor, satu komentar ringkasan, dengan penanda `<!-- web-shield:pr-review -->` agar tidak dobel. Kalau review otomatis di CI, lihat [references/ci.md](references/ci.md).
+Ikuti [references/posting.md](references/posting.md): komentar inline untuk Blocker/Major/Minor, satu komentar ringkasan, dengan penanda `<!-- web-shield:pr-review -->` agar tidak dobel. Review otomatis untuk proyek GitLab: [references/gitlab-ci.md](references/gitlab-ci.md). Jangan memasang GitHub Actions.

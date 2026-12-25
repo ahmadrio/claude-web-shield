@@ -1,6 +1,6 @@
 ---
 name: matikan-uji
-description: Matikan aplikasi, web server, dan service uji yang dinyalakan selama bekerja. Gunakan setiap kali selesai atau menjeda pembuatan aplikasi/website setelah menjalankan dev server (npm run dev, vite, next, artisan serve, go run), membuka aplikasi macOS hasil build, menyalakan docker compose, simulator/emulator, atau tunnel; saat hook dev-cleanup melaporkan proses yang masih menyala; dan saat user meminta "matikan server", "tutup aplikasi uji", "port masih dipakai", atau "bersihkan proses".
+description: Matikan aplikasi, web server, dan service uji yang dinyalakan selama bekerja, lalu hapus hasil ujinya supaya tidak memakan disk. Gunakan setiap kali selesai atau menjeda pembuatan aplikasi/website setelah menjalankan dev server (npm run dev, vite, next, artisan serve, go run), membuka aplikasi macOS hasil build, menyalakan docker compose, simulator/emulator, atau tunnel; saat hook dev-cleanup melaporkan proses yang masih menyala; dan saat user meminta "matikan server", "tutup aplikasi uji", "port masih dipakai", "hapus hasil uji", "bersihkan sisa build", atau "bersihkan proses".
 argument-hint: "[daftar | stop | biarkan]"
 ---
 
@@ -22,9 +22,25 @@ Kalau hasilnya perlu ditunjukkan ke user (`review-dulu:minta-review`), ambil scr
    - simulator iOS: `xcrun simctl shutdown <udid>`; emulator Android: `adb -s emulator-XXXX emu kill`
    - task space ego lite: `finish` (sudah otomatis di harness `e2e-ego`)
 3. Kalau versi terpasang di `/Applications` ditutup demi pengujian (bundle ID-nya sama dengan build uji), buka lagi: `open -a "<Nama Aplikasi>"`.
-4. Tutup jawaban dengan satu kalimat: apa yang dimatikan dan perintah untuk menyalakannya lagi.
+4. [Hapus hasil uji](#hapus-hasil-uji).
+5. Tutup jawaban dengan satu kalimat: apa yang dimatikan dan dihapus, serta perintah untuk menyalakannya lagi.
 
 Lihat dulu tanpa mematikan: ganti `stop` dengan `daftar`.
+
+## Hapus hasil uji
+
+Setelah uji **berhasil** dan hasilnya sudah dilihat user, hapus yang dibuat khusus untuk menguji. Kalau uji gagal, simpan dulu sampai penyebabnya ditemukan.
+
+| Hapus | Jangan dihapus tanpa diminta |
+| :- | :- |
+| Laporan, log, dan rekaman uji; screenshot yang sudah disetujui | Kode, test, migrasi, aset, `.env` |
+| Aplikasi uji, DMG/zip percobaan, folder sementara di `/tmp` | Berkas rilis, sertifikat, cadangan |
+| DerivedData atau `--scratch-path` yang dibuat khusus untuk uji ini | Cache build utama proyek (`node_modules`, `.build`, `vendor`): menghapusnya memperlambat build berikutnya |
+| Container dan image yang dibuat hanya untuk uji ini | Volume dan database |
+
+- Taruh hasil uji di satu folder sementara sejak awal (`mktemp -d`), supaya menghapusnya satu perintah dan tidak ada yang tertinggal.
+- Hapus per path yang Anda buat sendiri. Jangan memakai wildcard luas, `docker system prune`, atau `git clean -fdx`.
+- Kalau ada sisa besar yang bukan buatan sesi ini, sebutkan ukurannya dan tanyakan.
 
 ## Kapan boleh dibiarkan menyala
 

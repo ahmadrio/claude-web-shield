@@ -12,7 +12,8 @@
 #     --base-url URL         timpa baseUrl dari config
 #     --profile NAMA         profil ego lite khusus E2E (timpa config)
 #     --keep-on-fail         biarkan tab skenario yang gagal tetap terbuka untuk diperiksa
-#     --out FOLDER           folder laporan & screenshot (default: folder sementara)
+#     --out FOLDER           simpan laporan & screenshot di folder ini (default: folder sementara,
+#                            dihapus otomatis kalau semua skenario lulus)
 #
 # Exit code: 0 semua lulus, 1 ada yang gagal, 2 masalah persiapan (ego-browser tidak ada, dll.).
 
@@ -63,7 +64,7 @@ while [ $# -gt 0 ]; do
     --profile) PROFILE="$2"; shift 2 ;;
     --keep-on-fail) KEEP=1; shift ;;
     --out) OUT="$2"; shift 2 ;;
-    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "opsi tidak dikenal: $1 (lihat --help)" ;;
   esac
 done
@@ -87,6 +88,7 @@ FILES="$(find "$DIR" -maxdepth 2 -name '*.e2e.mjs' -not -path '*/.hasil/*' | sor
 [ -n "$ONLY" ] && FILES="$(printf '%s\n' "$FILES" | grep -F -- "$ONLY")"
 [ -n "$FILES" ] || die "tidak ada file *.e2e.mjs di $DIR${ONLY:+ yang memuat '$ONLY'}"
 
+SEMENTARA=""; [ -n "$OUT" ] || SEMENTARA=1
 RUN_ID="$(date +%Y%m%d-%H%M%S)"
 OUT="${OUT:-${TMPDIR:-/tmp}/ego-e2e/$RUN_ID}"
 mkdir -p "$OUT" || die "tidak bisa membuat $OUT"
@@ -134,6 +136,11 @@ EOF
 DUR=$(( $(date +%s) - START ))
 echo
 echo "Hasil: $PASS lulus, $FAIL gagal, $ERR error, $SKIP dilewati ($DUR detik)"
+if [ -n "$SEMENTARA" ] && [ "$FAIL" -eq 0 ] && [ "$ERR" -eq 0 ]; then
+  rm -rf "${OUT:?}"
+  echo "Semua lulus, laporan sementara dihapus. Simpan dengan --out FOLDER kalau perlu."
+  exit 0
+fi
 echo "Laporan: $OUT (JSON per skenario, log, screenshots/)"
 if [ "$ERR" -gt 0 ]; then
   echo "Error tanpa laporan biasanya berarti ego lite belum terbuka, onboarding belum selesai, atau sintaks skenario salah. Lihat file .log."

@@ -69,5 +69,5 @@ Screenshot: <path>
 
 ## Batasan yang harus disampaikan jujur
 
-- ego lite belum ada untuk Linux, jadi suite ini tidak bisa jalan di runner CI Linux (GitHub Actions/GitLab umum). Untuk CI, perlu runner macOS/Windows sendiri atau alat lain.
+- ego lite belum ada untuk Linux, jadi suite ini dijalankan di laptop (macOS/Windows), bukan di runner CI Linux.
 - ego lite sendiri tetap browser Chromium. Penghematannya datang dari memakai browser yang sudah terbuka dan menjalankan skenario berurutan dalam tab, bukan dari mesin browser yang lebih kecil.

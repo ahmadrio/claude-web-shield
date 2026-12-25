@@ -45,7 +45,7 @@ if node --experimental-strip-types -e 0 2>/dev/null; then
 fi
 if command -v swiftc >/dev/null; then
   mkdir "$INDUK/swift"; printf 'print(KodeError.kamarHabis.localizedDescription)\n' > "$INDUK/swift/main.swift"
-  swiftc -swift-version 6 -o "$INDUK/swift/uji" "$T/Sources/KodeError.swift" "$INDUK/swift/main.swift"
+  swiftc -module-cache-path "$INDUK/modul" -swift-version 6 -o "$INDUK/swift/uji" "$T/Sources/KodeError.swift" "$INDUK/swift/main.swift"
   cek "Swift dijalankan" 'Kamar "A|1" habis, bayar $5. (KOS-3004)' "$("$INDUK/swift/uji")"
 fi
 

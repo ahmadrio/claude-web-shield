@@ -9,7 +9,7 @@
 #   review.sh status
 #
 # Opsi: --root FOLDER (default: repo dari folder saat ini)
-# Lewati penahan commit untuk satu lingkungan: REVIEW_DULU_SKIP=1 (otomatis di CI).
+# Lewati penahan commit untuk satu lingkungan: REVIEW_DULU_SKIP=1 (otomatis kalau CI=true).
 # Hook: hook-commit (PreToolUse Bash), hook-jawab (UserPromptSubmit).
 set -u
 umask 077
@@ -67,7 +67,11 @@ case "$CMD" in
 
     case "$(baris "$ROOT" 1)" in
       dijawab)
-        [ "$(baris "$ROOT" 2)" = "$(sidik "$ROOT")" ] && exit 0
+        if [ "$(baris "$ROOT" 2)" = "$(sidik "$ROOT")" ]; then
+          # Sudah disetujui: halaman review dan salinan gambarnya tidak diperlukan lagi.
+          G="$(git -C "$ROOT" rev-parse --absolute-git-dir)" && rm -rf "${G:?}/review-dulu"
+          exit 0
+        fi
         tolak "Isi proyek berubah setelah user melihat hasilnya. Ambil screenshot baru dan minta review lagi: bash \"$0\" minta --root \"$ROOT\" --judul \"...\" --gambar ... . Kalau perubahannya hanya hasil formatter/pre-commit dari pekerjaan yang sudah disetujui: bash \"$0\" disetujui --root \"$ROOT\"" ;;
       menunggu)
         tolak "Hasilnya sudah ditunjukkan, tetapi user belum menjawab. Berhenti di sini dan tunggu: commit kalau disetujui, kerjakan revisi kalau tidak." ;;
@@ -116,7 +120,7 @@ case "$CMD" in
       for f in ${TEKS[@]+"${TEKS[@]}"}; do printf '<h2>%s</h2><pre>' "$(basename "$f" | html)"; head -c 60000 "$f" | html; echo '</pre>'; done
       echo '<h2>Berkas yang berubah</h2><pre>'; git -C "$ROOT" status --short | head -200 | html; echo '</pre></html>'
     } > "$H/index.html"
-    find "$INDUK" -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} + 2>/dev/null
+    find "$INDUK" -mindepth 1 -maxdepth 1 -type d -mtime +3 -exec rm -rf {} + 2>/dev/null
     tulis "$ROOT" menunggu
     if [ -z "$DIAM" ] && [ "$(uname -s)" = Darwin ]; then open "$H/index.html" 2>/dev/null || true; fi
     echo "Halaman review: $H/index.html"

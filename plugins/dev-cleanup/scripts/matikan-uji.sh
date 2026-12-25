@@ -205,7 +205,7 @@ cari_docker() {
     | R="$ROOT" awk -F'\t' 'BEGIN { r=ENVIRON["R"] } $3==r || index($3, r "/")==1 { print $1 "\t" $2 }' > "$TMP/docker-semua.tsv"
   touch "$TMP/docker-semua.tsv"
   if [ -f "$DIR/docker-awal" ]; then
-    awk 'NR==FNR { a[$1]=1; next } !($1 in a)' "$DIR/docker-awal" "$TMP/docker-semua.tsv" > "$TMP/docker.tsv"
+    awk 'FILENAME==ARGV[1] { a[$1]=1; next } !($1 in a)' "$DIR/docker-awal" "$TMP/docker-semua.tsv" > "$TMP/docker.tsv"
   else
     cp "$TMP/docker-semua.tsv" "$TMP/docker.tsv"
   fi

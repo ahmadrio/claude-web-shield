@@ -38,6 +38,7 @@ cek "halaman tidak masuk git" "?? a.txt" "$(git -C "$P" status --short)"
 cek "sebelum user menjawab ditahan" tahan "$(hook 'git commit -m a')"
 jawab
 cek "setelah user menjawab boleh" boleh "$(hook 'git add -A && git commit -m a')"
+cek "gambar review dihapus setelah disetujui" tidak "$([ -e "$H" ] && echo ya || echo tidak)"
 cek "staging area user tidak tersentuh" "?? a.txt" "$(git -C "$P" status --short)"
 echo b >> "$P/a.txt"
 cek "berubah setelah review ditahan" tahan "$(hook 'git commit -am a')"

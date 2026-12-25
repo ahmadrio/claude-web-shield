@@ -11,9 +11,7 @@ Aturan isi:
 
 Data yang dibutuhkan (`meta.md` dari `pr-context.sh` sudah memuatnya): `owner/repo`, nomor PR, `headRefOid` (SHA commit terakhir).
 
-Di GitHub Actions (claude-code-action): pakai tool `mcp__github_inline_comment__create_inline_comment` untuk inline, dan untuk ringkasan `gh pr comment NUM --repo OWNER/REPO --edit-last --create-if-none --body '...'` (memperbarui komentar terakhir milik bot, atau membuat baru kalau belum ada).
-
-Di lokal dengan `gh`:
+Dengan `gh`:
 
 ```bash
 # inline

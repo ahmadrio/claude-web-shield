@@ -22,7 +22,7 @@ Tandai setiap poin: ✅ aman · ⚠️ perlu perbaikan · ❓ belum bisa dicek.
 ## A03 Software Supply Chain Failures
 - [ ] Lockfile di-commit. Audit dependency bersih dari temuan Kritis/Tinggi.
 - [ ] Framework dan runtime (Laravel, PHP, Next.js, React, Node, Go) di versi yang masih mendapat patch keamanan.
-- [ ] GitHub Actions/CI tidak membocorkan secret, action pihak ketiga di-pin.
+- [ ] Pipeline CI (kalau ada) tidak membocorkan secret; image dan skrip pihak ketiga di-pin.
 - [ ] Tidak ada package asing atau typosquat.
 
 ## A04 Cryptographic Failures

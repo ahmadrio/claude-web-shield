@@ -37,7 +37,7 @@ Di Mac, halaman review terbuka sendiri. Kalau ada alat untuk mengirim berkas ke 
 
 ## 3. Setelah user menjawab
 
-- **Setuju** ("oke", "lanjut", "commit"): commit sesuai yang ditunjukkan. Push, merge, dan rilis hanya kalau user memintanya atau memang bagian dari tugasnya.
+- **Setuju** ("oke", "lanjut", "commit"): commit sesuai yang ditunjukkan. Halaman review terhapus otomatis; hapus juga screenshot asli dan berkas hasil uji yang Anda buat. Push, merge, dan rilis hanya kalau user memintanya atau memang bagian dari tugasnya.
 - **Ada catatan:** kerjakan semua poinnya, uji lagi, lalu ulangi dari langkah 1. Tunjukkan bagian yang direvisi. Jangan commit versi yang belum disetujui.
 - **Jawaban tidak jelas atau pindah topik:** belum dianggap setuju. Tanyakan sekali.
 - **Setuju sebagian:** commit hanya bagian yang disetujui, sisanya direvisi.

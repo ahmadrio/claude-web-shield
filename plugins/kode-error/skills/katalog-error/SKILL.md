@@ -39,7 +39,7 @@ python3 "$K" --root . init --awalan KOS --nama "Kost Malang" --preset web   # we
      --solusi "Pilih kamar lain atau tanggal lain."
    ```
 3. **Pakai konstantanya** di kode, jangan mengetik nomor atau pesan ulang. Pola per stack: [references/pola-stack.md](references/pola-stack.md).
-4. **Sebelum menyebut pekerjaan selesai:** `python3 "$K" --root . cek`. Untuk CI, salin skripnya ke `scripts/kode_error.py` di proyek dan jalankan di tahap test.
+4. **Sebelum menyebut pekerjaan selesai:** `python3 "$K" --root . cek`. Supaya ikut diperiksa `run-checks.sh`, salin skripnya ke `scripts/kode_error.py` di proyek.
 5. **User menyebut sebuah kode:** `cari KOS-2003`, lalu cari kode itu di log dan di kode sumber.
 
 `errors.json` adalah satu-satunya sumber. `docs/KODE-ERROR.md` dan berkas konstanta dibuat darinya; jangan diedit langsung. Tautkan `docs/KODE-ERROR.md` dari README proyek.

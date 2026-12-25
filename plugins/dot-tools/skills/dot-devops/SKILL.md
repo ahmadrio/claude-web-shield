@@ -19,7 +19,7 @@ Standar untuk DevOps di DOT. Keamanan server/konfigurasi mengikuti `web-shield:s
 Target: <server/VPS/Vercel> · Branch: <main> · Pemilik: <nama>
 
 ## Prasyarat
-- CI hijau, migrasi ditinjau, backup DB terbaru ada.
+- Pemeriksaan (lint, test, build) lulus, migrasi ditinjau, backup DB terbaru ada.
 ## Langkah
 1. <tag/rilis>
 2. <migrasi DB: perintah>
@@ -34,7 +34,7 @@ Target: <server/VPS/Vercel> · Branch: <main> · Pemilik: <nama>
 
 ## Template: Checklist rilis
 ```markdown
-- [ ] CI lulus (lint, test, build)
+- [ ] Lint, test, dan build lulus
 - [ ] Migrasi DB aman & punya rollback
 - [ ] Secret & env produksi terisi, tidak ada di repo
 - [ ] Backup DB sebelum rilis

@@ -1,14 +1,14 @@
-# Review otomatis di CI
+# Review otomatis di GitLab CI
 
-Kalau user minta "pasang review otomatis", salin template yang sesuai ke repo proyek, lalu jelaskan secret/variabel yang harus diisi. Jangan isi secret sendiri.
+Kalau user minta "pasang review otomatis" di proyek GitLab, salin template ke repo proyek, lalu jelaskan variabel yang harus diisi. Jangan isi secret sendiri.
 
-## GitHub Actions
+## GitHub: jalankan dari laptop
 
-1. Pasang Claude GitHub App ke repo (`/install-github-app` dari Claude Code, atau https://github.com/apps/claude).
-2. Tambah secret repo `ANTHROPIC_API_KEY` (Claude API) atau `CLAUDE_CODE_OAUTH_TOKEN` (langganan Claude, dibuat dengan `claude setup-token`; ganti baris auth di template).
-3. Salin [../templates/github-pr-review.yml](../templates/github-pr-review.yml) ke `.github/workflows/web-shield-pr-review.yml`.
+Jangan memasang GitHub Actions untuk review: menitnya terbatas per bulan. Review PR GitHub dijalankan lokal, hasilnya tetap bisa dikirim sebagai komentar:
 
-Hasilnya: setiap PR non-draft dibuka/diperbarui, Claude memasang plugin web-shield, menjalankan `/web-shield:pr-review <url> --comment`, lalu menulis komentar inline + satu ringkasan yang diperbarui di setiap push.
+```text
+/web-shield:pr-review https://github.com/org/repo/pull/12 --comment
+```
 
 ## GitLab CI
 
@@ -23,7 +23,7 @@ GitLab self-hosted: runner harus bisa mengakses `claude.ai`, `api.anthropic.com`
 ## Keamanan pipeline review
 
 - Isi PR/MR tidak tepercaya. Template sengaja hanya memberi Claude izin membaca repo dan berkomentar: tanpa shell bebas, tanpa `git push`, tanpa `gh api`, dan token GitLab tidak diteruskan ke proses Claude.
-- Jangan jalankan review otomatis untuk PR/MR dari fork dengan secret tersedia (`pull_request_target` di GitHub, atau pipeline fork di project induk GitLab) kecuali sudah paham risikonya.
+- Jangan jalankan review otomatis untuk MR dari fork dengan secret tersedia (pipeline fork di project induk GitLab) kecuali sudah paham risikonya.
 - Review AI melengkapi, bukan menggantikan, reviewer manusia. Atur aturan approval di GitHub/GitLab tetap butuh persetujuan orang.
 
 ## Biaya

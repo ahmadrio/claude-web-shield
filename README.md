@@ -13,7 +13,7 @@ Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca
 | `web-shield:secure-desktop` | Standar dan audit aplikasi desktop (macOS native/SwiftUI via Xcode, Electron, Tauri): penyimpanan secret di Keychain, auto-update bertanda tangan, perintah sistem/operasi file aman, isolasi WebView/IPC, code signing/entitlement |
 | `web-shield:secure-mobile` | Standar dan audit aplikasi mobile (Android Kotlin/Java, iOS, Flutter, React Native): secret tidak di-embed di APK, komponen `exported`, storage terenkripsi, WebView, cleartext/TLS, permission |
 | `web-shield:safe-fix` | Alur memperbaiki celah tanpa merusak fitur: baseline test, test regresi, perubahan minimal, rilis bertahap, rollback |
-| `web-shield:pr-review` | Review pull request (GitHub) / merge request (GitLab): keamanan, kebenaran logika, dampak ke fitur, migrasi, performa, test. Temuan diverifikasi dengan file:baris dan skenario gagal; bisa dikirim sebagai komentar, atau jalan otomatis di CI |
+| `web-shield:pr-review` | Review pull request (GitHub) / merge request (GitLab): keamanan, kebenaran logika, dampak ke fitur, migrasi, performa, test. Temuan diverifikasi dengan file:baris dan skenario gagal; bisa dikirim sebagai komentar |
 | `web-shield:anti-clone` | Blokir crawler dan agen AI, anti scraping, deteksi kloning, bukti hukum |
 | `security-guidance` (plugin resmi Anthropic) | Dipasang oleh `install.sh`. Me-review otomatis setiap edit, setiap akhir giliran, dan setiap commit Claude, memakai standar web-shield di `guidance/` |
 | `rules/web-shield.md` | Aturan global di `~/.claude/rules/` agar Claude Code memakai skill di atas di setiap proyek tanpa diminta |
@@ -51,7 +51,7 @@ Alurnya: **selesai dikerjakan → screenshot hasil → Anda setuju → commit.**
 | `review.sh minta` | Membuat halaman review (gambar, hasil test, daftar berkas) dan membukanya di Mac |
 | Hook `git commit` | Commit ditahan sampai hasilnya ditunjukkan dan Anda menjawab; ditahan lagi kalau isinya berubah setelah Anda lihat |
 
-Ingin langsung commit tanpa review? Katakan saja. Lewati plugin ini dengan `WEB_SHIELD_SKIP_REVIEW=1`, atau matikan penahan di satu lingkungan dengan `REVIEW_DULU_SKIP=1`. Di CI, penahan mati otomatis.
+Ingin langsung commit tanpa review? Katakan saja. Lewati plugin ini dengan `WEB_SHIELD_SKIP_REVIEW=1`, atau matikan penahan di satu lingkungan dengan `REVIEW_DULU_SKIP=1`.
 
 ### Plugin pendamping: `dev-cleanup`
 
@@ -62,6 +62,8 @@ Dev server, aplikasi hasil build, watcher, dan container uji dimatikan setiap ka
 | Sesi dimulai | Mencatat proses yang sudah berjalan, supaya tidak ikut dimatikan |
 | Claude selesai menjawab | Kalau masih ada proses uji, meminta Claude mematikannya |
 | Sesi berakhir | Mematikan sisanya otomatis |
+
+Hasil uji (laporan, log, screenshot, aplikasi percobaan, folder sementara) juga dihapus setelah uji berhasil, supaya tidak memakan disk.
 
 Yang tidak disentuh: proses di terminal lain, service yang sudah berjalan sebelum sesi, PM2, server MCP, aplikasi di `/Applications`, dan proyek lain. Mau aplikasinya tetap menyala? Katakan "biarkan menyala". Lewati plugin ini dengan `WEB_SHIELD_SKIP_CLEANUP=1`.
 
@@ -219,14 +221,12 @@ bash $S/anti-clone/scripts/ai-bots.sh clone robots        # robots | nginx | php
 bash $S/anti-clone/scripts/check-ai-block.sh https://domainanda.com
 ```
 
-## Review PR/MR otomatis di CI
+## Review PR/MR
 
-Template siap pakai ada di `plugins/web-shield/skills/pr-review/templates/`:
+- **GitHub:** jalankan dari laptop, `/web-shield:pr-review <url-pr> --comment`. Plugin ini tidak memakai dan tidak menyarankan GitHub Actions, karena kuota menitnya terbatas.
+- **GitLab CI** (`plugins/web-shield/skills/pr-review/templates/gitlab-mr-review.yml`): isi variabel masked `ANTHROPIC_API_KEY` dan `GITLAB_REVIEW_TOKEN` (Project Access Token scope `api`), gabungkan ke `.gitlab-ci.yml`. Setiap MR non-draft mendapat satu komentar ringkasan yang diperbarui tiap push. Detail: `skills/pr-review/references/gitlab-ci.md`.
 
-- **GitHub Actions** (`github-pr-review.yml`): pasang Claude GitHub App, isi secret `ANTHROPIC_API_KEY` atau `CLAUDE_CODE_OAUTH_TOKEN`, salin ke `.github/workflows/`. Setiap PR non-draft mendapat komentar inline + satu ringkasan.
-- **GitLab CI** (`gitlab-mr-review.yml`): isi variabel masked `ANTHROPIC_API_KEY` dan `GITLAB_REVIEW_TOKEN` (Project Access Token scope `api`), gabungkan ke `.gitlab-ci.yml`. Setiap MR non-draft mendapat satu komentar ringkasan yang diperbarui tiap push.
-
-Atau minta Claude: "pasang review PR otomatis di repo ini". Detail dan catatan keamanan: `skills/pr-review/references/ci.md`. Review AI melengkapi reviewer manusia, bukan menggantikan aturan approval.
+Review AI melengkapi reviewer manusia, bukan menggantikan aturan approval.
 
 ## Update
 
@@ -261,7 +261,7 @@ plugins/web-shield/
   skills/secure-desktop/               SKILL.md, references/ (macos-swift, electron-tauri), scripts/scan-desktop.sh
   skills/secure-mobile/                SKILL.md, references/ (android, ios-crossplatform), scripts/scan-mobile.sh
   skills/safe-fix/                     SKILL.md, references/, scripts/run-checks.sh
-  skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitHub Actions, GitLab CI)
+  skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitLab CI)
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
 plugins/macos-app/
@@ -281,7 +281,7 @@ plugins/dot-tools/
   skills/dot-project, dot-product, dot-engineering, dot-design, dot-qa,
          dot-devops, dot-sales, dot-marketing, dot-hr, dot-finance   (SKILL.md + template)
 rules/<plugin>.md                      aturan global → ~/.claude/rules/
-tests/*.sh                             uji semua skrip; jalan otomatis di GitHub Actions (Linux dan macOS)
+tests/semua.sh                         uji semua skrip di laptop; tambah --mac untuk uji auto-update dan Keychain asli
 install.sh
 assets/social-preview.png              gambar social preview GitHub + banner README
 ```

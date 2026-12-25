@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Uji backup-keychain.sh dan buat-sertifikat.sh.
-# Linux: memakai tiruan `security`. macOS: memakai `security` asli dengan keychain sementara (hanya di CI,
-# karena keychain default diganti selama uji).
+# Linux: memakai tiruan `security`. macOS: memakai `security` asli dengan keychain sementara.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 B="$REPO/plugins/macos-app/skills/backup-keychain/scripts/backup-keychain.sh"
@@ -14,14 +13,12 @@ ada() { [ -e "$1" ] && echo ya || echo tidak; }
 
 export PACE_KEYCHAIN_BACKUP_DIR="$T/iCloud Drive/Backup Keychain"
 RAHASIA="kata-sandi-uji-yang-panjang"
+export PACE_KEYCHAIN_SERVICE="pace-keychain-uji-$$"
 if [ "$(uname -s)" = Darwin ]; then
-  [ "${CI:-}" = true ] || { echo "Di macOS uji ini hanya dijalankan di CI."; exit 0; }
-  export PACE_KEYCHAIN="$T/uji.keychain-db"
-  security create-keychain -p uji "$PACE_KEYCHAIN"
-  security set-keychain-settings "$PACE_KEYCHAIN"
-  security unlock-keychain -p uji "$PACE_KEYCHAIN"
-  security list-keychains -d user -s "$PACE_KEYCHAIN"
-  security default-keychain -d user -s "$PACE_KEYCHAIN"
+  [ "${UJI_MAC:-}" = 1 ] || { echo "Dilewati: jalankan lewat tests/semua.sh --mac"; exit 0; }
+  . "$REPO/tests/mac.sh"
+  trap 'keychain_kembali; rm -rf "${T:?}"' EXIT
+  keychain_uji "$T/uji.keychain-db"
 else
   export STUB_DIR="$T/stub" PATH="$REPO/tests/stub:$PATH" PACE_KEYCHAIN="$T/login.keychain-db"
   head -c 60000 /dev/urandom > "$PACE_KEYCHAIN"
@@ -30,7 +27,7 @@ fi
 bash "$C" "Uji Signing" >/dev/null 2>&1; cek "sertifikat ditolak kalau cadangan belum siap" 2 "$?"
 bash "$B" cadangkan >/dev/null 2>&1; cek "cadangkan tanpa kata sandi ditolak" 2 "$?"
 bash "$B" siapkan </dev/null >/dev/null 2>&1; cek "siapkan menolak dijalankan tanpa terminal" 1 "$?"
-security add-generic-password -a "${USER:-$(id -un)}" -s pace-keychain-backup -w "$RAHASIA"
+security add-generic-password -a "${USER:-$(id -un)}" -s "$PACE_KEYCHAIN_SERVICE" -w "$RAHASIA" "$PACE_KEYCHAIN"
 
 bash "$C" 'jahat"; rm -rf /' >/dev/null 2>&1; cek "nama sertifikat aneh ditolak" 2 "$?"
 KELUAR="$(bash "$C" "Uji Signing" 2>&1)"; KODE=$?
