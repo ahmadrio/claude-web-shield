@@ -72,6 +72,35 @@ if [ -f "$ROOT/go.mod" ] && command -v go >/dev/null 2>&1; then
   add "go:test" "go test ./..."
 fi
 
+# Swift (SwiftPM boleh di root atau satu tingkat di bawahnya, misalnya app/Package.swift)
+PKG="$(find "$ROOT" -maxdepth 2 -name Package.swift -not -path '*/.build/*' 2>/dev/null | sort | head -1)"
+if [ -n "$PKG" ] && command -v swift >/dev/null 2>&1; then
+  D="$(dirname "$PKG")"; [ "$D" = "$ROOT" ] && D="." || D="${D#"$ROOT"/}"
+  [ -z "${WEB_SHIELD_SKIP_BUILD:-}" ] && add "swift:build" "swift build --package-path '$D'"
+  [ -d "$ROOT/$D/Tests" ] && add "swift:test" "swift test --package-path '$D'"
+elif [ -z "$PKG" ] && [ -z "${WEB_SHIELD_SKIP_BUILD:-}" ] && xcodebuild -version >/dev/null 2>&1; then
+  PROJ="$(find "$ROOT" -maxdepth 2 -name '*.xcodeproj' -not -path '*/Pods/*' 2>/dev/null | sort | head -1)"
+  if [ -n "$PROJ" ]; then
+    SCHEME="$(xcodebuild -list -project "$PROJ" 2>/dev/null | awk '/Schemes:/ { f=1; next } f && NF { sub(/^ +/, ""); print; exit }')"
+    [ -n "$SCHEME" ] && add "xcode:build" "xcodebuild -quiet -project '${PROJ#"$ROOT"/}' -scheme '$SCHEME' -destination generic/platform=macOS build CODE_SIGNING_ALLOWED=NO"
+  fi
+fi
+
+# Rust/Tauri, Android, Flutter
+CARGO="$(find "$ROOT" -maxdepth 2 -name Cargo.toml -not -path '*/target/*' 2>/dev/null | sort | head -1)"
+if [ -n "$CARGO" ] && command -v cargo >/dev/null 2>&1; then
+  add "cargo:check" "cargo check --manifest-path '${CARGO#"$ROOT"/}'"
+  add "cargo:test" "cargo test --manifest-path '${CARGO#"$ROOT"/}'"
+fi
+[ -x "$ROOT/gradlew" ] && add "gradle:test" "./gradlew --no-daemon -q test"
+if [ -f "$ROOT/pubspec.yaml" ] && command -v flutter >/dev/null 2>&1; then
+  add "flutter:analyze" "flutter analyze"
+  [ -d "$ROOT/test" ] && add "flutter:test" "flutter test"
+fi
+
+# Katalog nomor error (plugin kode-error), kalau skripnya disalin ke proyek
+[ -f "$ROOT/scripts/kode_error.py" ] && [ -f "$ROOT/errors.json" ] && add "kode-error" "python3 scripts/kode_error.py cek"
+
 if [ "${#NAMES[@]}" -eq 0 ]; then
   echo "Tidak menemukan test/typecheck/lint/build di $ROOT."
   echo "Perbaikan tetap boleh dilakukan, tapi sertakan langkah uji manual yang spesifik di laporan."

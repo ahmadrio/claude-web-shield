@@ -1,0 +1,20 @@
+{
+  "name": "macos-app",
+  "description": "Standar aplikasi desktop macOS: minimum macOS 26, tampilan Liquid Glass terbaru, auto-update yang memasang dan membuka ulang aplikasi sendiri, serta backup Keychain (sertifikat penanda tangan) terenkripsi ke iCloud Drive.",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT",
+  "keywords": [
+    "macos",
+    "swiftui",
+    "liquid-glass",
+    "auto-update",
+    "code-signing",
+    "keychain",
+    "icloud-drive"
+  ]
+}

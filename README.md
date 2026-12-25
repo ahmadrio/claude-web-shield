@@ -18,6 +18,64 @@ Asumsi dasarnya: penyerang sekarang memakai AI untuk memetakan endpoint, membaca
 | `security-guidance` (plugin resmi Anthropic) | Dipasang oleh `install.sh`. Me-review otomatis setiap edit, setiap akhir giliran, dan setiap commit Claude, memakai standar web-shield di `guidance/` |
 | `rules/web-shield.md` | Aturan global di `~/.claude/rules/` agar Claude Code memakai skill di atas di setiap proyek tanpa diminta |
 
+### Plugin pendamping: `macos-app`
+
+Standar untuk setiap aplikasi desktop macOS (ikut terpasang lewat `install.sh`):
+
+| Komponen | Fungsi |
+| :- | :- |
+| `macos-app:macos-standar` | Minimum macOS 26, tampilan Liquid Glass terbaru lewat komponen sistem, auto-update yang memasang dan membuka ulang aplikasi tanpa klik, alur rilis |
+| `templates/PembaruOtomatis.swift` | Pembaru siap pakai tanpa pustaka luar: cek GitHub Releases, unduh, periksa sertifikat dan versi, tunggu saat aman, tukar, buka lagi |
+| `cek-standar.sh` | Pemeriksa proyek: LULUS / GAGAL / PERIKSA |
+| `macos-app:backup-keychain` | Cadangan Keychain dan sertifikat penanda tangan ke iCloud Drive, terenkripsi AES-256 |
+| `buat-sertifikat.sh` | Membuat sertifikat aplikasi baru yang langsung dicadangkan |
+
+Langkah pertama di Mac Anda, sekali saja, langsung di Terminal (kata sandinya jangan lewat chat):
+
+```bash
+B="$(find ~/.claude/plugins -path '*macos-app*' -name backup-keychain.sh | tail -1)"
+bash "$B" siapkan            # buat kata sandi cadangan, simpan juga di aplikasi Passwords
+bash "$B" cadangkan --p12    # cadangkan semua sertifikat yang sudah ada; macOS meminta izin per kunci
+bash "$B" cek                # semua harus SUDAH
+```
+
+Hasilnya di **iCloud Drive › Backup Keychain**. Lewati plugin ini dengan `WEB_SHIELD_SKIP_MACOS=1`.
+
+### Plugin pendamping: `review-dulu`
+
+Alurnya: **selesai dikerjakan → screenshot hasil → Anda setuju → commit.** Kalau belum setuju, Claude mengerjakan revisi, lalu mengirim screenshot baru.
+
+| Komponen | Fungsi |
+| :- | :- |
+| `review-dulu:minta-review` | Cara mengambil screenshot web, aplikasi macOS, mobile, atau hasil perintah, dan cara meminta persetujuan |
+| `review.sh minta` | Membuat halaman review (gambar, hasil test, daftar berkas) dan membukanya di Mac |
+| Hook `git commit` | Commit ditahan sampai hasilnya ditunjukkan dan Anda menjawab; ditahan lagi kalau isinya berubah setelah Anda lihat |
+
+Ingin langsung commit tanpa review? Katakan saja. Lewati plugin ini dengan `WEB_SHIELD_SKIP_REVIEW=1`, atau matikan penahan di satu lingkungan dengan `REVIEW_DULU_SKIP=1`. Di CI, penahan mati otomatis.
+
+### Plugin pendamping: `dev-cleanup`
+
+Dev server, aplikasi hasil build, watcher, dan container uji dimatikan setiap kali pekerjaan selesai atau dijeda.
+
+| Hook | Yang dilakukan |
+| :- | :- |
+| Sesi dimulai | Mencatat proses yang sudah berjalan, supaya tidak ikut dimatikan |
+| Claude selesai menjawab | Kalau masih ada proses uji, meminta Claude mematikannya |
+| Sesi berakhir | Mematikan sisanya otomatis |
+
+Yang tidak disentuh: proses di terminal lain, service yang sudah berjalan sebelum sesi, PM2, server MCP, aplikasi di `/Applications`, dan proyek lain. Mau aplikasinya tetap menyala? Katakan "biarkan menyala". Lewati plugin ini dengan `WEB_SHIELD_SKIP_CLEANUP=1`.
+
+### Plugin pendamping: `kode-error`
+
+Setiap error yang terlihat pengguna punya nomor tetap, misalnya `KOS-2003`, lengkap dengan penyebab dan cara mengatasinya.
+
+| Komponen | Fungsi |
+| :- | :- |
+| `kode-error:katalog-error` | Aturan penomoran, isi pesan, keamanan, dan pola untuk Laravel, React/Next.js, Go, dan Swift |
+| `kode_error.py` | `init` · `tambah` · `cari` · `pensiunkan` · `buat ts\|php\|go\|swift` · `sinkron` · `cek` |
+
+Sumbernya satu berkas `errors.json`; `docs/KODE-ERROR.md` dan konstanta di kode dibuat otomatis darinya. Lewati plugin ini dengan `WEB_SHIELD_SKIP_KODE=1`.
+
 ### Plugin pendamping: `bahasa-id`
 
 Marketplace yang sama juga berisi plugin `bahasa-id` (ikut terpasang lewat `install.sh`):
@@ -93,9 +151,10 @@ cd claude-web-shield && ./install.sh
 ```text
 /plugin marketplace add ahmadrio/claude-web-shield
 /plugin install web-shield@pace-tools
+/plugin install kode-error@pace-tools
 ```
 
-Lalu salin `rules/web-shield.md` ke `~/.claude/rules/` (Windows: `%USERPROFILE%\.claude\rules\`).
+Plugin lain di marketplace yang sama: `macos-app`, `review-dulu`, `dev-cleanup`, `bahasa-id`, `e2e-ego`, `dot-tools`. Lalu salin berkas `rules/<nama-plugin>.md` yang dipasang ke `~/.claude/rules/` (Windows: `%USERPROFILE%\.claude\rules\`).
 
 Plugin resmi `security-guidance` (manual):
 
@@ -149,6 +208,9 @@ bash $S/secure-web/scripts/check-headers.sh https://domainanda.com
 bash $S/api-security/scripts/api-scan.sh /path/ke/proyek
 bash $S/api-security/scripts/api-probe.sh https://api.domainanda.com --protected /api/user,/api/orders --rate 30:/api/login
 bash $S/secure-desktop/scripts/scan-desktop.sh /path/ke/proyek    # app macOS/Electron/Tauri
+bash plugins/macos-app/skills/macos-standar/scripts/cek-standar.sh /path/ke/proyek   # standar app macOS
+bash plugins/dev-cleanup/scripts/matikan-uji.sh daftar            # proses uji yang masih menyala
+python3 plugins/kode-error/skills/katalog-error/scripts/kode_error.py --root /path/ke/proyek cek
 bash $S/secure-mobile/scripts/scan-mobile.sh /path/ke/proyek      # app Android/iOS/Flutter/RN
 bash $S/safe-fix/scripts/run-checks.sh baseline /path/ke/proyek   # sebelum perbaikan
 bash $S/safe-fix/scripts/run-checks.sh compare  /path/ke/proyek   # sesudah perbaikan
@@ -168,7 +230,7 @@ Atau minta Claude: "pasang review PR otomatis di repo ini". Detail dan catatan k
 
 ## Update
 
-Jalankan ulang `install.sh`, atau aktifkan auto-update: `/plugin` → Marketplaces → `pace-tools` → Enable auto-update.
+Jalankan ulang `install.sh`. Auto-update marketplace (`/plugin` → Marketplaces → `pace-tools` → Enable auto-update) hanya memperbarui plugin yang sudah terpasang; plugin baru dan aturan di `~/.claude/rules/` tetap butuh `install.sh`.
 
 Memperbarui snapshot daftar bot AI di repo ini:
 
@@ -202,6 +264,15 @@ plugins/web-shield/
   skills/pr-review/                    SKILL.md, references/, scripts/pr-context.sh, templates/ (GitHub Actions, GitLab CI)
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
+plugins/macos-app/
+  skills/macos-standar/                SKILL.md, references/ (auto-update, liquid-glass), templates/PembaruOtomatis.swift, scripts/cek-standar.sh
+  skills/backup-keychain/              SKILL.md, scripts/backup-keychain.sh, scripts/buat-sertifikat.sh
+plugins/review-dulu/
+  hooks/hooks.json, scripts/review.sh, skills/minta-review/SKILL.md
+plugins/dev-cleanup/
+  hooks/hooks.json, scripts/matikan-uji.sh, skills/matikan-uji/SKILL.md
+plugins/kode-error/
+  skills/katalog-error/                SKILL.md, references/pola-stack.md, scripts/kode_error.py
 plugins/e2e-ego/
   skills/e2e-ego/                      SKILL.md, harness/ego-e2e.mjs, scripts/run-e2e.sh, templates/, references/
 plugins/bahasa-id/
@@ -209,7 +280,8 @@ plugins/bahasa-id/
 plugins/dot-tools/
   skills/dot-project, dot-product, dot-engineering, dot-design, dot-qa,
          dot-devops, dot-sales, dot-marketing, dot-hr, dot-finance   (SKILL.md + template)
-rules/*.md (web-shield, bahasa-id, e2e-ego, dot-tools)  aturan global → ~/.claude/rules/
+rules/<plugin>.md                      aturan global → ~/.claude/rules/
+tests/*.sh                             uji semua skrip; jalan otomatis di GitHub Actions (Linux dan macOS)
 install.sh
 assets/social-preview.png              gambar social preview GitHub + banner README
 ```

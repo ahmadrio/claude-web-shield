@@ -1,5 +1,5 @@
 <!-- web-shield: dipasang oleh install.sh ke ~/.claude/claude-security-guidance.md. Batas gabungan plugin 8 KB, jadi file ini sengaja ringkas. -->
-# Standar keamanan web-shield (Laravel, React/Next.js, Node, Go)
+# Standar keamanan web-shield (Laravel, React/Next.js, Node, Go, macOS, Electron/Tauri, Android)
 
 Anggap penyerang memakai AI: semua endpoint akan ditemukan (dari bundle JS, sitemap, pesan error, tebakan route), ID akan di-enumerasi, dan payload akan dicoba ribuan kali. Tidak ada keamanan lewat "endpoint tersembunyi".
 
@@ -36,6 +36,15 @@ Anggap penyerang memakai AI: semua endpoint akan ditemukan (dari bundle JS, site
 - Output LLM adalah input tidak tepercaya: jangan render sebagai HTML mentah, jangan jalankan sebagai SQL/shell/kode.
 - Tool/function calling yang dipicu LLM tetap dicek otorisasinya terhadap user yang sedang login. Dokumen/web yang dibaca LLM bisa berisi prompt injection.
 - Jangan taruh secret atau data user lain di prompt. Batasi token dan rate per user untuk mencegah tagihan membengkak.
+
+## Aplikasi desktop dan mobile
+- Binary, bundle, dan APK bisa dibongkar: tidak ada API key, token GitHub, atau secret statis di dalamnya. Token user disimpan di Keychain/Keystore/`safeStorage`, bukan `UserDefaults`, plist, `SharedPreferences` biasa, atau `localStorage`.
+- Auto-update wajib memeriksa tanda tangan terhadap aplikasi yang sedang berjalan (bundle ID + sertifikat, atau EdDSA Sparkle) dan mencocokkan versinya sebelum memasang. Unduhan aplikasi sendiri tidak diperiksa Gatekeeper.
+- Perintah sistem memakai argumen terpisah. Nama file atau teks user tidak pernah disambung ke `sh -c` atau AppleScript. Path untuk hapus/format diselesaikan symlink-nya dulu dan harus di dalam folder target.
+- Kunci penanda tangan (`.p12`, `.pem`, keystore) tidak masuk repo. ATS, verifikasi TLS, `contextIsolation`, dan `sandbox` tidak dimatikan. Komponen Android internal `exported="false"`.
+
+## Pesan error
+- Respons dan layar hanya memuat pesan, kode error, dan ID kejadian. Stack trace, SQL, path, dan isi exception hanya di log. Kegagalan login/OTP/reset memakai satu kode yang sama.
 
 ## Perbaikan tidak boleh merusak fitur
 - Saat memperbaiki celah di kode yang sudah berjalan: perubahan minimal, tanpa refactor sekalian, tambah test yang membuktikan jalur sah tetap jalan dan jalur serangan tertolak, lalu jalankan test yang ada.

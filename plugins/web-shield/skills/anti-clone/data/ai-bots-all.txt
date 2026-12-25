@@ -1,4 +1,4 @@
-# Snapshot dari https://github.com/ai-robots-txt/ai.robots.txt (2026-11-27)
+# Snapshot dari https://github.com/ai-robots-txt/ai.robots.txt (2026-12-25)
 AddSearchBot
 AgentDataBot
 AgentTimes
@@ -39,6 +39,7 @@ Channel3Bot
 ChatGLM-Spider
 ChatGPT Agent
 ChatGPT-User
+ClarityBot
 Claude-Agent
 Claude-Code
 Claude-SearchBot
@@ -78,6 +79,7 @@ FacebookBot
 facebookexternalhit
 Factset_spyderbot
 FirecrawlAgent
+FreeSerpAIBot
 FriendlyCrawler
 GeistHaus-PageFetcher
 Gemini-Deep-Research
@@ -176,6 +178,7 @@ quillbot.com
 QwenBot
 Reflectionbot
 SBIntuitionsBot
+Scout
 Scrapy
 ScryBot
 SemrushBot-OCOB
@@ -183,7 +186,10 @@ SemrushBot-SWA
 Shap-User
 ShapBot
 Sidetrade indexer bot
+Sofya-User
+SofyaBot
 Spider
+SunriseTranscriptionReach
 TavilyBot
 Terra Cotta
 TerraCotta

@@ -1,0 +1,20 @@
+{
+  "name": "kode-error",
+  "description": "Nomor dan deskripsi error untuk setiap aplikasi dan website: satu katalog errors.json, dokumentasi KODE-ERROR.md dan konstanta (TypeScript, PHP, Go, Swift) dibuat otomatis, plus pemeriksa kode ganda, tak terdaftar, atau dokumentasi yang basi.",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT",
+  "keywords": [
+    "error-codes",
+    "error-handling",
+    "dokumentasi",
+    "laravel",
+    "react",
+    "golang",
+    "swift"
+  ]
+}

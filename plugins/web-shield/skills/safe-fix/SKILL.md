@@ -18,7 +18,7 @@ Perbaikan keamanan yang merusak login, checkout, atau aplikasi mobile sama buruk
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/run-checks.sh" baseline <folder-proyek>
 ```
-Script mendeteksi stack (Laravel/PHP, Node/Next/Vite, Go) lalu menjalankan test, typecheck, lint, dan build yang tersedia, dan menyimpan hasilnya. Test yang sudah gagal sebelum perubahan dicatat sebagai "sudah gagal", bukan kesalahan perbaikan ini. Kalau proyek tidak punya test sama sekali, sebutkan itu ke user dan lanjut ke langkah 3 dengan test minimal.
+Script mendeteksi stack (Laravel/PHP, Node/Next/Vite, Go, Swift/Xcode, Rust/Tauri, Android, Flutter) lalu menjalankan test, typecheck, lint, dan build yang tersedia, dan menyimpan hasilnya. Test yang sudah gagal sebelum perubahan dicatat sebagai "sudah gagal", bukan kesalahan perbaikan ini. Kalau proyek tidak punya test sama sekali, sebutkan itu ke user dan lanjut ke langkah 3 dengan test minimal.
 
 ### 3. Pahami pemakai jalur yang akan diubah
 Sebelum mengubah endpoint, field, middleware, atau konfigurasi, cari siapa yang memakainya:

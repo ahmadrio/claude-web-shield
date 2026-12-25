@@ -1,0 +1,28 @@
+{
+  "description": "Tahan git commit sampai hasilnya ditunjukkan dan user menjawab",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/review.sh\" hook-commit",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/review.sh\" hook-jawab",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

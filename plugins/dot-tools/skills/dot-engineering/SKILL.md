@@ -12,6 +12,9 @@ Konvensi kerja developer di DOT. Keamanan dan uji punya skill sendiri; skill ini
 - Keamanan web/API/desktop/mobile: `web-shield` (otomatis saat menulis/mereview kode).
 - Review PR/MR: `web-shield:pr-review`. Perbaikan celah tanpa merusak fitur: `web-shield:safe-fix`.
 - Uji E2E: `e2e-ego` (pakai ego lite, bukan Playwright). Rencana & kasus uji: `dot-qa`.
+- Nomor dan deskripsi error: `kode-error:katalog-error`. Aplikasi macOS: `macos-app:macos-standar`.
+- Tunjukkan screenshot hasil dan tunggu persetujuan sebelum commit: `review-dulu:minta-review`.
+- Setelah menguji, matikan aplikasi dan service uji: `dev-cleanup:matikan-uji`.
 - Desain UI: `impeccable`; aturan UX detail: `vectorlab-ux-skills`.
 
 ## Git & branch
@@ -26,7 +29,7 @@ Konvensi kerja developer di DOT. Keamanan dan uji punya skill sendiri; skill ini
 4. Review memakai `web-shield:pr-review`.
 
 ## Definition of Done
-Sebuah pekerjaan "selesai" bila: acceptance criteria terpenuhi (`dot-product`), ada test untuk jalur sah dan jalur gagal, lolos CI, aturan `web-shield` terpenuhi (validasi input, otorisasi per resource, rate limit untuk endpoint sensitif), tidak ada secret bocor, dokumentasi/README diperbarui bila perlu, dan sudah diuji manual untuk alur penting (login, bayar, upload).
+Sebuah pekerjaan "selesai" bila: acceptance criteria terpenuhi (`dot-product`), ada test untuk jalur sah dan jalur gagal, lolos CI, aturan `web-shield` terpenuhi (validasi input, otorisasi per resource, rate limit untuk endpoint sensitif), tidak ada secret bocor, error yang terlihat pengguna punya nomor di `errors.json`, dokumentasi/README diperbarui bila perlu, dan sudah diuji manual untuk alur penting (login, bayar, upload).
 
 ## Stack umum DOT
 Laravel, React/TypeScript, Go, dan aplikasi macOS (Swift) — ikuti referensi stack di `web-shield:secure-web` dan `web-shield:api-security`.

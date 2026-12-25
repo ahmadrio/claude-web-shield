@@ -1,0 +1,19 @@
+{
+  "name": "dev-cleanup",
+  "description": "Mematikan aplikasi, web server, dan service uji yang dinyalakan Claude setiap kali pekerjaan selesai, dijeda, atau sesi berakhir. Proses milik user, aplikasi terpasang, dan service yang sudah berjalan sebelumnya tidak disentuh.",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT",
+  "keywords": [
+    "dev-server",
+    "cleanup",
+    "hooks",
+    "process",
+    "docker",
+    "macos"
+  ]
+}

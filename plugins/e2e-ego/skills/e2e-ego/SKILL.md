@@ -48,9 +48,11 @@ Jalankan alur langsung lewat `ego-browser nodejs` sesuai panduan resmi, dalam **
 ## Hemat sumber daya
 
 - Satu skenario = satu task space dengan satu tab (`p1`); pindah halaman dengan `goto()` di tab yang sama, jangan membuka tab baru kecuali alurnya memang membuka popup.
-- Pakai `snapshot()` atau `expect.text()` untuk memeriksa halaman; screenshot hanya saat gagal (sudah otomatis).
+- Pakai `snapshot()` atau `expect.text()` untuk memeriksa halaman; screenshot hanya saat gagal (sudah otomatis), atau satu screenshot hasil akhir untuk ditunjukkan ke user (`review-dulu:minta-review`).
 - Jangan memakai `waitForTimeout()`; tunggu kondisi yang jelas (`waitForSelector`, `expect.url`).
 - Pastikan setiap task space ditutup (`finish`). Harness melakukannya otomatis, termasuk saat skenario gagal.
+
+- Setelah semua skenario selesai, matikan server yang dinyalakan untuk pengujian (`dev-cleanup:matikan-uji`). Aplikasi ego lite sendiri tidak ditutup, karena itu browser user.
 
 ## Laporan ke user
 

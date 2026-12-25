@@ -48,7 +48,7 @@ report() { # severity judul hasil
 rule() { local sev="$1" title="$2" icase="$3" regex="$4"; shift 4; report "$sev" "$title" "$(search "$icase" "$regex" "$@")"; }
 
 SWIFT='*.swift'; PLIST='*.plist'; ENT='*.entitlements'
-JS='*.js'; TS='*.ts'; JSON='*.json'; RS='*.rs'
+JS='*.js'; TS='*.ts'; JSON='*.json'
 
 echo "== web-shield scan-desktop: $ROOT =="
 echo "Mesin: $([ "$HAS_RG" -eq 1 ] && echo ripgrep || echo grep) · batas $MAX baris per aturan"
@@ -69,8 +69,24 @@ rule TINGGI "Verifikasi TLS dimatikan" i '(rejectUnauthorized[[:space:]]*:[[:spa
 # ---------- Perintah sistem / file ----------
 rule TINGGI "Proses via shell (/bin/sh -c) — risiko command injection dari path/nama file" - \
   '(/bin/sh|/bin/bash)["'"'"'[:space:],]+-c' "$SWIFT" "$JS" "$TS"
+# Di Swift, path shell dan "-c" biasanya ada di baris berbeda, jadi yang dicari adalah isi skripnya.
+rule TINGGI "Skrip shell dirakit dari variabel (kirim nilainya sebagai argumen terpisah)" - \
+  '"-l?c"[[:space:]]*,[[:space:]]*("([^"\\]|\\[^(])*\\\(|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[],])' "$SWIFT"
+rule TINGGI "AppleScript dirakit dari variabel (injeksi lewat nama file/teks user)" - \
+  '(NSAppleScript\(source:|"-e"[[:space:]]*,)[^]]*\\\(' "$SWIFT"
+rule SEDANG "Perintah dengan hak admin (pastikan argumennya tetap, bukan dari input)" - \
+  '(with administrator privileges|AuthorizationExecuteWithPrivileges|/usr/bin/sudo)' "$SWIFT"
 rule TINGGI "Node child_process.exec dengan string (pakai execFile/spawn + array)" - \
   '(child_process|require\(.child_process.\))?\.?exec\(' "$JS" "$TS"
+
+# ---------- Auto-update dan kunci penanda tangan ----------
+rule KRITIS "Feed Sparkle lewat HTTP (update bisa dipalsukan)" - 'http://[^<"]*(appcast|\.xml)' "$PLIST" "$SWIFT"
+UNDUH="$(search - 'releases/(latest|download)' "$SWIFT")"
+if [ -n "$UNDUH" ] && [ -z "$(search - '(SecStaticCodeCheckValidity|SecCodeCheckValidity|SUPublicEDKey|codesign)' "$SWIFT" "$PLIST" '*.sh' '*.command')" ]; then
+  report KRITIS "Aplikasi mengunduh rilis tanpa memeriksa tanda tangan (abaikan kalau hanya mengecek versi)" "$UNDUH"
+fi
+KUNCI="$(find "$ROOT" \( -name node_modules -o -name .git \) -prune -o -type f \( -iname '*.p12' -o -iname '*.pfx' -o -iname '*.keychain-db' \) -print 2>/dev/null)"
+report KRITIS "Berkas kunci penanda tangan ada di folder proyek (pindahkan ke backup terenkripsi)" "$KUNCI"
 
 # ---------- Electron hardening ----------
 rule KRITIS "Electron nodeIntegration: true" - 'nodeIntegration[[:space:]]*:[[:space:]]*true' "$JS" "$TS"

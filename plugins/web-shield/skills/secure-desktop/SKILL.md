@@ -14,6 +14,7 @@ Standar ini berlaku otomatis saat mengerjakan aplikasi desktop. Tujuannya: tidak
 
 - `web-shield:api-security`: hampir semua app desktop memanggil API. Amankan sisi server dengan skill ini; jangan pernah percaya bahwa "hanya aplikasiku yang memanggil endpoint".
 - `web-shield:secure-web`: kalau app memuat konten web (WebView/Electron), aturan web (CSP, escaping, SSRF) tetap berlaku di dalamnya.
+- `macos-app:macos-standar` dan `macos-app:backup-keychain` (kalau terpasang): standar aplikasi macOS, template auto-update yang sudah memeriksa tanda tangan, dan cadangan sertifikat. Pakai template itu daripada menulis pembaru dari nol.
 - `web-shield:safe-fix`: wajib saat memperbaiki celah di aplikasi yang sudah dirilis, agar fitur dan auto-update tidak rusak.
 
 ## Mode kerja
@@ -40,7 +41,9 @@ Setiap baris: **ancaman → kontrol yang harus dipasang.**
 
 **Integritas kode dan update (jalur serangan paling berbahaya di desktop)**
 - Aplikasi tidak ditandatangani/notarisasi → bisa diganti atau disusupi tanpa ketahuan. Kontrol: **code signing** dengan Developer ID + **notarization** (macOS); Authenticode (Windows). Aktifkan Hardened Runtime.
-- Auto-update mengunduh dan menjalankan paket tanpa verifikasi tanda tangan → penyerang di jaringan/DNS bisa mengirim update palsu (ini jalur RCE penuh). Kontrol: feed update lewat **HTTPS** dan paket **diverifikasi tanda tangannya** sebelum dipasang — Sparkle dengan EdDSA (macOS), `electron-updater` dengan paket bertanda tangan. Jangan matikan verifikasi signature.
+- Auto-update mengunduh dan menjalankan paket tanpa verifikasi tanda tangan → penyerang di jaringan/DNS bisa mengirim update palsu (ini jalur RCE penuh). Kontrol: feed update lewat **HTTPS** dan paket **diverifikasi tanda tangannya** sebelum dipasang — Sparkle dengan EdDSA (macOS), `electron-updater` dengan paket bertanda tangan. Pembaru buatan sendiri memeriksa designated requirement (bundle ID + sertifikat) dan versi. Jangan matikan verifikasi signature.
+- Rilis lama yang sah disodorkan sebagai versi baru (downgrade ke versi bercelah). Kontrol: versi di dalam paket harus sama dengan versi yang ditawarkan dan lebih baru dari yang terpasang.
+- Kunci penanda tangan hilang atau bocor → update berhenti untuk semua pengguna, atau orang lain bisa merilis atas nama aplikasi. Kontrol: cadangan terenkripsi di luar repo, tidak pernah di CI log atau git.
 
 **Perintah sistem dan file (relevan untuk app cleaner/format/print/file)**
 - Nama file/path dari user atau dari isi direktori disambung ke string perintah shell → command injection lewat nama file berisi `;`, `$()`, spasi. Kontrol: jalankan proses dengan **argumen terpisah (array)**, bukan string shell. Swift: `Process` dengan `arguments: [...]`, hindari `sh -c`. Node: `execFile`/`spawn` dengan array, bukan `exec`.

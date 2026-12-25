@@ -12,6 +12,26 @@
       "description": "Standar keamanan web, API, desktop, dan mobile (OWASP), review PR/MR, perbaikan celah tanpa merusak fitur, dan anti scraping/AI cloning untuk Laravel, React, Next.js, Node, Go, Docker, Nginx, Swift/SwiftUI, Electron/Tauri, dan Android"
     },
     {
+      "name": "macos-app",
+      "source": "./plugins/macos-app",
+      "description": "Standar aplikasi desktop macOS: minimum macOS 26, Liquid Glass terbaru, auto-update yang memasang sendiri, dan backup Keychain terenkripsi ke iCloud Drive"
+    },
+    {
+      "name": "review-dulu",
+      "source": "./plugins/review-dulu",
+      "description": "Tunjukkan hasil pekerjaan lewat screenshot; commit baru dibuat setelah user menyetujui, kalau tidak Claude mengerjakan revisi"
+    },
+    {
+      "name": "dev-cleanup",
+      "source": "./plugins/dev-cleanup",
+      "description": "Mematikan aplikasi, web server, dan service uji setiap kali pekerjaan selesai, dijeda, atau sesi berakhir"
+    },
+    {
+      "name": "kode-error",
+      "source": "./plugins/kode-error",
+      "description": "Nomor dan deskripsi error untuk setiap aplikasi dan website: satu katalog, dokumentasi otomatis, dan pemeriksa"
+    },
+    {
       "name": "bahasa-id",
       "source": "./plugins/bahasa-id",
       "description": "Penyampaian bahasa Indonesia yang baik, jelas, dan mudah dipahami untuk jawaban, laporan, dokumentasi, review, pesan ke klien, dan teks aplikasi"

@@ -13,10 +13,15 @@ Fokus untuk aplikasi Xcode. Setiap poin: **ancaman → kontrol.**
 - App Sandbox mati padahal tidak perlu akses luas → permukaan serangan besar. Kontrol: aktifkan App Sandbox; minta entitlement spesifik seperlunya.
 
 ## Auto-update (Sparkle)
-- Feed `SUFeedURL` lewat HTTP, atau `SUEnableAutomaticChecks` tanpa kunci publik EdDSA → update bisa dipalsukan = eksekusi kode. Kontrol: feed **HTTPS**, isi `SUPublicEDKey`, tanda tangani tiap rilis dengan EdDSA (`sign_update`). Jangan pakai DSA lama.
+- Feed `SUFeedURL` lewat HTTP, atau `SUEnableAutomaticChecks` tanpa kunci publik EdDSA → update bisa dipalsukan = eksekusi kode. Kontrol: feed **HTTPS**, isi `SUPublicEDKey`, tanda tangani tiap rilis dengan EdDSA (`sign_update`). Jangan pakai DSA lama. Aktifkan juga `SUVerifyUpdateBeforeExtraction` (2.7.3+) dan `SURequireSignedFeed` (2.9+).
+
+## Auto-update buatan sendiri (GitHub Releases)
+- Berkas yang diunduh aplikasi sendiri tidak dikarantina, jadi Gatekeeper tidak memeriksanya. Kontrol: `SecStaticCodeCheckValidity` dengan designated requirement milik aplikasi yang berjalan, flag strict + nested + semua arsitektur, tepat sebelum dipasang.
+- Alamat unduhan diambil dari jawaban server → bisa diarahkan ke tempat lain. Kontrol: susun URL dari konstanta repo + versi yang sudah divalidasi `x.y.z`.
+- Repo rilis privat + token di aplikasi → token bocor dari binary. Kontrol: repo rilis publik terpisah tanpa kode sumber.
 
 ## Perintah sistem dan file (cleaner, formatter, printer)
-- `Process()` dijalankan via `/bin/sh -c "rm \(path)"` dengan `path` dari user/isi folder → command injection. Kontrol: `process.executableURL = .init(fileURLWithPath: "/bin/rm")`, `process.arguments = ["-f", path]`. Jangan lewat shell; jangan interpolasi ke string perintah.
+- `Process()` dijalankan via `/bin/sh -c "rm \(path)"` dengan `path` dari user/isi folder → command injection. Kontrol: `process.executableURL = .init(fileURLWithPath: "/bin/rm")`, `process.arguments = ["-f", path]`. Jangan lewat shell; jangan interpolasi ke string perintah. Kalau shell memang perlu, skripnya tetap dan nilainya dikirim sebagai argumen posisi: `["-c", "exec /usr/bin/open \"$1\"", "sh", path]`. Hal yang sama berlaku untuk AppleScript (`on run argv`).
 - Operasi hapus/format menerima path mentah → bisa kena folder sistem, ikut symlink, atau diarahkan ke volume lain. Kontrol: resolusikan dengan `URL.resolvingSymlinksInPath()`/`realpath`, pastikan berada di dalam folder target yang dipilih user, tampilkan path yang akan dihapus, dan minta konfirmasi untuk aksi destruktif. Untuk format disk, cocokkan identifier perangkat yang dipilih, bukan tebak dari nama.
 - Membuka file yang diseret user dan menjalankan isinya (script, `.command`) → eksekusi kode. Kontrol: jangan jalankan file dari user; perlakukan sebagai data.
 

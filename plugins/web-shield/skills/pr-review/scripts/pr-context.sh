@@ -131,8 +131,8 @@ category() {
     *routes/*|*router*|*/app/api/*route.*|*/pages/api/*|*Routes.*) echo route ;;
     *Policies/*|*Policy.php|*Middleware/*|*middleware.*|*/auth/*|*Auth*|*Guard*|*Sanctum*|*jwt*|*session*) echo auth ;;
     *composer.json|*composer.lock|*package.json|*package-lock.json|*pnpm-lock.yaml|*yarn.lock|*bun.lock*|*go.mod|*go.sum) echo dependency ;;
-    *.env*|*config/*|*Dockerfile*|*docker-compose*|*compose.y*ml|*nginx*|*.github/workflows/*|*.gitlab-ci.yml|*Caddyfile|*.htaccess|*vercel.json|*next.config.*|*vite.config.*) echo config ;;
-    *tests/*|*test/*|*__tests__/*|*.test.*|*.spec.*|*_test.go|*Test.php) echo test ;;
+    *.env*|*config/*|*Dockerfile*|*docker-compose*|*compose.y*ml|*nginx*|*.github/workflows/*|*.gitlab-ci.yml|*Caddyfile|*.htaccess|*vercel.json|*next.config.*|*vite.config.*|*Info.plist|*.entitlements|*.pbxproj|*Package.swift|*AndroidManifest.xml|*tauri.conf.json) echo config ;;
+    *tests/*|*test/*|*__tests__/*|*.test.*|*.spec.*|*_test.go|*Test.php|*Tests.swift|*Tests/*) echo test ;;
     *.blade.php|*.tsx|*.jsx|*.vue|*.svelte|*.css|*.scss) echo tampilan ;;
     *.md|*.txt|*docs/*) echo dokumen ;;
     *) echo kode ;;
@@ -173,8 +173,12 @@ flag() { # tingkat, label, regex-ERE, [filter-path-ERE]
 flag TINGGI "Kemungkinan secret/API key" '(AKIA[0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z]+|sk_live_[0-9A-Za-z]+|gh[pousr]_[A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9]+|sk-ant-api[0-9][0-9]-|sk-proj-|Mid-server-|-----BEGIN [A-Z ]*PRIVATE KEY|(password|secret|api_?key|token)[A-Za-z_]*["'"'"']?[[:space:]]*[:=>]+[[:space:]]*["'"'"'][^"'"'"' ][^"'"'"' ][^"'"'"' ][^"'"'"' ][^"'"'"' ][^"'"'"' ][^"'"'"' ][^"'"'"' ]+)'
 flag TINGGI "Mass assignment / body langsung ke model" '(\$request->all\(\)|\.\.\.req\.body|\$guarded[[:space:]]*=[[:space:]]*\[[[:space:]]*\]|data:[[:space:]]*req\.body)'
 flag TINGGI "SQL dirakit dari variabel" '((whereRaw|selectRaw|orderByRaw|havingRaw|DB::raw|DB::select|DB::statement)\([[:space:]]*"[^"]*\$|fmt\.Sprintf\("(SELECT|INSERT|UPDATE|DELETE|select|insert|update|delete)|\$queryRawUnsafe|\$executeRawUnsafe)'
-flag TINGGI "Proteksi dilonggarkan" '(withoutMiddleware|validateCsrfTokens\(|InsecureSkipVerify:[[:space:]]*true|rejectUnauthorized:[[:space:]]*false|withoutVerifying\(\)|origin:[[:space:]]*(true|["'"'"']\*["'"'"'])|dangerouslyAllowBrowser|APP_DEBUG=true)'
+flag TINGGI "Proteksi dilonggarkan" '(withoutMiddleware|validateCsrfTokens\(|InsecureSkipVerify:[[:space:]]*true|rejectUnauthorized:[[:space:]]*false|withoutVerifying\(\)|origin:[[:space:]]*(true|["'"'"']\*["'"'"'])|dangerouslyAllowBrowser|APP_DEBUG=true|NSAllowsArbitraryLoads|nodeIntegration:[[:space:]]*true|contextIsolation:[[:space:]]*false|usesCleartextTraffic="true"|disable-library-validation)'
 flag TINGGI "Migrasi destruktif" '(dropColumn|dropIfExists|Schema::drop|renameColumn|DROP[[:space:]]+(TABLE|COLUMN)|TRUNCATE|DELETE[[:space:]]+FROM[[:space:]]+[a-z_]+[[:space:]]*;)' 'migration|\.sql$'
+flag TINGGI "Shell/AppleScript dirakit dari variabel" '("-l?c"[[:space:]]*,[[:space:]]*("([^"\\]|\\[^(])*\\\(|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[],])|(NSAppleScript\(source:|"-e"[[:space:]]*,).*\\\()' '\.swift$'
+flag TINGGI "Secret di UserDefaults/@AppStorage (pakai Keychain)" '(UserDefaults|@AppStorage).*([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]pi_?[Kk]ey)' '\.swift$'
+flag TINGGI "Identitas aplikasi berubah (memutus auto-update dan izin privasi)" '(PRODUCT_BUNDLE_IDENTIFIER|CFBundleIdentifier|CODE_SIGN_IDENTITY|DEVELOPMENT_TEAM|SIGN_ID=|DEFAULT_IDENTITY=)' '(pbxproj|plist|xcconfig|makefile|\.sh|\.yml)$'
+flag SEDANG "Minimum macOS/iOS/Android berubah" '(MACOSX_DEPLOYMENT_TARGET|IPHONEOS_DEPLOYMENT_TARGET|LSMinimumSystemVersion|\.macOS\(|\.iOS\(|minSdk)' '(pbxproj|plist|xcconfig|package\.swift|\.gradle|\.kts|\.yml)$'
 flag SEDANG "Ubah tipe kolom (cek data lama & panjang)" '->change\(\)' 'migration'
 flag SEDANG "Akses model by ID tanpa scope (cek Policy/kepemilikan)" '::(find|findOrFail)\([[:space:]]*\$' 'controller|livewire|action'
 flag SEDANG "HTML mentah dirender" '(\{!!|dangerouslySetInnerHTML|v-html|\.innerHTML[[:space:]]*=)'

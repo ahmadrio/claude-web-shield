@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Tiruan perintah `security` macOS, hanya untuk uji di Linux. Data di $STUB_DIR.
+set -u
+d="$STUB_DIR"; mkdir -p "$d"; c="$1"; shift
+arg() { local k="$1"; shift; while [ $# -gt 0 ]; do [ "$1" = "$k" ] && { echo "${2:-}"; return; }; shift; done; }
+case "$c" in
+  find-identity) n=0; echo "Policy: Code Signing"; echo "  Matching identities"
+    while IFS='|' read -r h nm; do [ -n "$h" ] && n=$((n+1)) && echo "  $n) $h \"$nm\" (CSSMERR_TP_NOT_TRUSTED)"; done < <(cat "$d/identitas" 2>/dev/null)
+    echo "     $n identities found"; echo; echo "  Valid identities only"; echo "     0 valid identities found" ;;
+  add-generic-password) arg -w "$@" > "$d/sandi" ;;
+  find-generic-password) [ -s "$d/sandi" ] && cat "$d/sandi" || exit 44 ;;
+  delete-generic-password) rm -f "$d/sandi" ;;
+  import) p12="$1"; pw="$(arg -P "$@")"
+    openssl pkcs12 -in "$p12" -passin "pass:$pw" -nokeys -clcerts 2>/dev/null > "$d/c.pem" || exit 1
+    h="$(openssl x509 -in "$d/c.pem" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')"
+    nm="$(openssl x509 -in "$d/c.pem" -noout -subject -nameopt multiline | sed -n 's/.*commonName *= //p')"
+    echo "$h|$nm" >> "$d/identitas" ;;
+  export) [ -n "${STUB_TOLAK:-}" ] && exit 1; echo "p12 tiruan" > "$(arg -o "$@")" ;;
+  *) exit 1 ;;
+esac

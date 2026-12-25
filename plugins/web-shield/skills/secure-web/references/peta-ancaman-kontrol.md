@@ -41,6 +41,8 @@ Asumsi dasar untuk semua permukaan: **penyerang memakai AI** untuk membaca bundl
 | Secret di-embed di binary | Jangan embed; token per-user dari server; rahasia di server | `secure-desktop` |
 | Token di UserDefaults/plist/localStorage | Keychain / `safeStorage` / keyring OS | `secure-desktop` |
 | Auto-update palsu (jalur RCE) | Feed HTTPS + paket bertanda tangan (Sparkle EdDSA / installer tertandatangani) | `secure-desktop` |
+| Rilis lama disodorkan sebagai update (downgrade) | Versi dalam paket = versi yang ditawarkan, dan lebih baru dari yang terpasang | `secure-desktop` |
+| Sertifikat/kunci rilis hilang atau bocor | Satu sertifikat tetap; cadangan terenkripsi di luar repo | `macos-app:backup-keychain` |
 | Command injection dari nama file/path | Proses dengan argumen array, bukan `sh -c`; validasi & batasi path | `secure-desktop` |
 | Electron renderer bocor ke Node | `contextIsolation:true`, `nodeIntegration:false`, `sandbox:true`, CSP, IPC divalidasi | `secure-desktop` |
 | Kode tak tertandatangani / entitlement lebar | Code signing + notarization + Hardened Runtime; entitlement seperlunya | `secure-desktop` |
@@ -56,6 +58,7 @@ Asumsi dasar untuk semua permukaan: **penyerang memakai AI** untuk membaca bundl
 | Otorisasi diandalkan di client | Semua cek milik-siapa/harga/kuota di server | `api-security` |
 
 ## Lintas semua
+- **Pesan error** hanya memuat pesan, kode, dan ID kejadian; detail teknis di log (`kode-error:katalog-error`).
 - **Secret** hanya di env/secret manager/secure store OS — tidak pernah di kode, bundle frontend, APK, binary, atau git. Yang ada di sisi client dianggap publik.
 - **Memperbaiki celah** di aplikasi yang sudah jalan: lewat `safe-fix` (baseline test, perubahan minimal, cek client lama) — perbaikan tidak boleh merusak fitur tanpa sepengetahuan user.
 - **Sebelum merge**: `pr-review`. **Website publik/anti scraping**: `anti-clone`.

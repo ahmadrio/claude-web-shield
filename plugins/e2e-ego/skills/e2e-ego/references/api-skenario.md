@@ -104,4 +104,4 @@ expect.ok(file.suggestedFilename().endsWith(".xlsx"), "File export bukan .xlsx")
 - Setiap langkah diakhiri pengecekan hasil yang dilihat pengguna, bukan sekadar "tidak error".
 - Data uji dibuat unik per run (`const kode = "E2E-" + Date.now()`) agar skenario bisa diulang tanpa bentrok.
 - Bersihkan data uji lewat UI/API aplikasi di langkah terakhir kalau perlu, bukan dengan menghapus cookie/cache profil.
-- Jangan `waitForTimeout()` (tunggu kondisi yang jelas). Jangan screenshot di skenario yang lulus.
+- Jangan `waitForTimeout()` (tunggu kondisi yang jelas). Jangan screenshot di skenario yang lulus, kecuali untuk ditunjukkan ke user sebelum commit.

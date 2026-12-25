@@ -298,6 +298,94 @@
         "**/*.svelte"
       ],
       "reminder": "Output LLM dirender sebagai HTML. Output model adalah input tidak tepercaya (bisa membawa prompt injection/XSS): render sebagai teks/markdown tersanitasi."
+    },
+    {
+      "rule_name": "web_shield_swift_secret_userdefaults",
+      "regex": "(UserDefaults|@AppStorage)[^\\n]{0,60}(?i:token|secret|password|api_?key|credential)",
+      "paths": [
+        "**/*.swift"
+      ],
+      "reminder": "Secret/token di UserDefaults atau @AppStorage tersimpan sebagai plist yang terbaca siapa pun. Simpan di Keychain."
+    },
+    {
+      "rule_name": "web_shield_swift_shell_interpolation",
+      "regex": "\\\"-l?c\\\"\\s*,\\s*(\\\"(?:[^\\\"\\\\\\n]|\\\\[^(\\n])*\\\\\\(|[A-Za-z_][\\w.]*\\s*[\\],])",
+      "paths": [
+        "**/*.swift"
+      ],
+      "reminder": "Skrip shell dirakit dari variabel (command injection lewat nama file). Panggil programnya langsung dengan Process.arguments, atau kirim nilai sebagai argumen posisi ($1) setelah skrip yang tetap."
+    },
+    {
+      "rule_name": "web_shield_swift_applescript_interpolation",
+      "regex": "(NSAppleScript\\(source:|\\\"-e\\\"\\s*,)[^\\n\\]]*\\\\\\(",
+      "paths": [
+        "**/*.swift"
+      ],
+      "reminder": "AppleScript dirakit dari variabel bisa disisipi perintah. Kirim nilai lewat argumen `on run argv`, bukan interpolasi."
+    },
+    {
+      "rule_name": "web_shield_ats_disabled",
+      "substrings": [
+        "NSAllowsArbitraryLoads"
+      ],
+      "paths": [
+        "**/*.plist",
+        "**/*.pbxproj",
+        "**/project.yml"
+      ],
+      "reminder": "NSAllowsArbitraryLoads mematikan App Transport Security. Pakai HTTPS, atau kecualikan satu host saja. Untuk jaringan lokal cukup NSAllowsLocalNetworking."
+    },
+    {
+      "rule_name": "web_shield_sparkle_http_feed",
+      "regex": "<key>SUFeedURL</key>\\s*<string>http://",
+      "paths": [
+        "**/*.plist"
+      ],
+      "reminder": "Feed Sparkle lewat HTTP bisa diganti di jaringan. Pakai HTTPS dan isi SUPublicEDKey."
+    },
+    {
+      "rule_name": "web_shield_entitlement_weak",
+      "substrings": [
+        "cs.disable-library-validation",
+        "cs.allow-unsigned-executable-memory",
+        "cs.allow-dyld-environment-variables"
+      ],
+      "paths": [
+        "**/*.entitlements"
+      ],
+      "reminder": "Entitlement ini melonggarkan Hardened Runtime dan memudahkan injeksi kode. Hapus dari build rilis kecuali ada alasan teknis yang ditulis."
+    },
+    {
+      "rule_name": "web_shield_electron_isolation_off",
+      "regex": "nodeIntegration\\s*:\\s*true|contextIsolation\\s*:\\s*false|webSecurity\\s*:\\s*false|sandbox\\s*:\\s*false",
+      "paths": [
+        "**/*.js",
+        "**/*.ts",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "reminder": "Isolasi renderer Electron dimatikan: XSS bisa menjalankan perintah di komputer user. Pakai contextIsolation: true, nodeIntegration: false, sandbox: true, dan contextBridge."
+    },
+    {
+      "rule_name": "web_shield_android_manifest_unsafe",
+      "regex": "android:(usesCleartextTraffic|debuggable)\\s*=\\s*\\\"true\\\"",
+      "paths": [
+        "**/AndroidManifest.xml"
+      ],
+      "reminder": "Trafik tanpa enkripsi atau mode debug aktif di manifest. Pakai HTTPS dan jangan menulis debuggable secara manual."
+    },
+    {
+      "rule_name": "web_shield_android_webview_bridge",
+      "substrings": [
+        "addJavascriptInterface(",
+        "setAllowUniversalAccessFromFileURLs(true",
+        "allowUniversalAccessFromFileURLs = true"
+      ],
+      "paths": [
+        "**/*.kt",
+        "**/*.java"
+      ],
+      "reminder": "Jembatan JavaScript/akses file di WebView bisa dipanggil halaman yang disusupi. Muat hanya konten tepercaya dan batasi origin."
     }
   ]
 }

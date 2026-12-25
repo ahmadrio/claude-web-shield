@@ -37,6 +37,9 @@ Tidak semua poin relevan untuk setiap PR. Fokus ke file yang berubah dan kategor
 - Fitur dihapus: route/menu/job/command yang masih dirujuk di tempat lain.
 - Queue/job: payload job berubah sementara job lama masih ada di antrean saat deploy.
 
+- Aplikasi desktop/mobile: versi lama yang masih terpasang tetap bisa memakai API dan tetap bisa memperbarui diri ke versi ini.
+- Error baru yang terlihat pengguna punya nomor di `errors.json`, dan nomor lama tidak berubah arti (kalau proyek memakai `kode-error`).
+
 ## Migrasi database
 
 - Destruktif: `dropColumn`, `dropTable`/`dropIfExists`, `renameColumn`, `->change()` mengecilkan tipe/panjang, `TRUNCATE`/`DELETE` tanpa `WHERE`. Ada backup/rencana data? Kode lama yang masih membaca kolom itu saat deploy bertahap?
@@ -68,5 +71,7 @@ Tidak semua poin relevan untuk setiap PR. Fokus ke file yang berubah dan kategor
 **Laravel**: `Model::findOrFail($id)` di controller tanpa Policy; `$fillable` bertambah field sensitif; `DB::raw` dengan variabel; Blade `{!! !!}`; `Route::` baru di luar grup `auth`; `dispatch` di dalam transaksi tanpa `afterCommit`; `env()` di luar config; `->paginate($request->per_page)` tanpa batas.
 
 **React/Next.js**: `dangerouslySetInnerHTML`; secret di `NEXT_PUBLIC_*`; Server Action tanpa cek session; data sensitif ikut ke props client component; `key` index di list yang bisa diurutkan ulang; state form tidak di-reset.
+
+**macOS/Swift**: `sh -c`/AppleScript dengan interpolasi; secret di `UserDefaults`; `NSAllowsArbitraryLoads`; pembaru yang tidak memeriksa tanda tangan dan versi; sertifikat atau bundle ID berubah (memutus auto-update dan izin privasi); deployment target turun di bawah macOS 26; pekerjaan berat di main actor; `Task` tanpa pembatalan; closure yang menahan `self`.
 
 **Go**: error diabaikan (`_ =`); SQL `fmt.Sprintf`; handler tanpa cek kepemilikan; `context` tidak diteruskan; race di map global (jalankan `go test -race` kalau bisa); body request tanpa `MaxBytesReader`.
