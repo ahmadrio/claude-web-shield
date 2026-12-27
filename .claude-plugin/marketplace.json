@@ -14,7 +14,7 @@
     {
       "name": "macos-app",
       "source": "./plugins/macos-app",
-      "description": "Standar aplikasi desktop macOS: minimum macOS 26, Liquid Glass terbaru, auto-update yang memasang sendiri, dan backup Keychain terenkripsi ke iCloud Drive"
+      "description": "Standar aplikasi desktop macOS: minimum macOS 26, Liquid Glass terbaru, penataan ulang UI/UX yang kurang pas, auto-update yang memasang sendiri, dan backup Keychain terenkripsi ke iCloud Drive"
     },
     {
       "name": "review-dulu",

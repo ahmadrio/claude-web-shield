@@ -15,7 +15,7 @@ Berlaku untuk setiap aplikasi desktop macOS, tanpa menunggu diminta. Empat hal i
 | **Auto-update + auto-install** | Aplikasi mengecek, mengunduh, memeriksa, memasang, dan membuka ulang dirinya | [references/auto-update.md](references/auto-update.md) |
 | **Sertifikat tetap + cadangan** | Satu sertifikat per aplikasi, sudah dicadangkan ke iCloud Drive | skill `macos-app:backup-keychain` |
 
-Skill pendamping: `web-shield:secure-desktop` (keamanan), `kode-error:katalog-error` (nomor error, `--preset macos`), `dev-cleanup:matikan-uji` (tutup aplikasi uji setelah selesai), `impeccable` (kualitas desain).
+Skill pendamping: `macos-app:tata-ulang-ui-mac` (menu, alur, dan teks yang kurang pas), `macos-app:desain-mac-liquid-glass` (gaya dan susunan layar), `web-shield:secure-desktop` (keamanan), `kode-error:katalog-error` (nomor error, `--preset macos`), `dev-cleanup:matikan-uji` (tutup aplikasi uji setelah selesai), `impeccable` (kualitas desain).
 
 ## Alur
 

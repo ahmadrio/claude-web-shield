@@ -25,6 +25,8 @@ Standar untuk setiap aplikasi desktop macOS (ikut terpasang lewat `install.sh`):
 | Komponen | Fungsi |
 | :- | :- |
 | `macos-app:macos-standar` | Minimum macOS 26, tampilan Liquid Glass terbaru lewat komponen sistem, auto-update yang memasang dan membuka ulang aplikasi tanpa klik, alur rilis |
+| `macos-app:tata-ulang-ui-mac` | Improvisasi UI/UX: menu, tombol, alur, form, dialog, teks, serta kondisi kosong dan error yang kurang pas langsung diperbaiki dan dijelaskan. Bertanya dulu sebelum menghapus fitur atau mengubah pengaman |
+| `macos-app:desain-mac-liquid-glass` | Gaya tampilan yang sama untuk semua aplikasi: Liquid Glass agak solid, susunan layar baku, aturan warna dan sudut |
 | `templates/PembaruOtomatis.swift` | Pembaru siap pakai tanpa pustaka luar: cek GitHub Releases, unduh, periksa sertifikat dan versi, tunggu saat aman, tukar, buka lagi |
 | `cek-standar.sh` | Pemeriksa proyek: LULUS / GAGAL / PERIKSA |
 | `macos-app:backup-keychain` | Cadangan Keychain dan sertifikat penanda tangan ke iCloud Drive, terenkripsi AES-256 |
@@ -266,6 +268,8 @@ plugins/web-shield/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
 plugins/macos-app/
   skills/macos-standar/                SKILL.md, references/ (auto-update, liquid-glass), templates/PembaruOtomatis.swift, scripts/cek-standar.sh
+  skills/tata-ulang-ui-mac/            SKILL.md
+  skills/desain-mac-liquid-glass/      SKILL.md
   skills/backup-keychain/              SKILL.md, scripts/backup-keychain.sh, scripts/buat-sertifikat.sh
 plugins/review-dulu/
   hooks/hooks.json, scripts/review.sh, skills/minta-review/SKILL.md
