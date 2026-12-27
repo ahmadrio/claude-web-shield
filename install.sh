@@ -192,6 +192,8 @@ Selesai. Buka sesi Claude Code baru (atau jalankan /reload-plugins), lalu coba:
   /web-shield:safe-fix                  terapkan perbaikan tanpa merusak fitur
   /web-shield:pr-review [url-pr/mr]     review pull request / merge request
   /macos-app:macos-standar cek          periksa aplikasi macOS terhadap standar (macOS 26+, Liquid Glass, auto-update)
+  /macos-app:tata-ulang-ui-mac          benahi menu, tombol, alur, dan teks aplikasi Mac yang kurang pas
+  /macos-app:desain-mac-liquid-glass    samakan tampilan aplikasi Mac: Liquid Glass agak solid
   /macos-app:backup-keychain cek        sertifikat aplikasi sudah dicadangkan ke iCloud Drive?
   /kode-error:katalog-error init        nomor dan deskripsi error untuk aplikasi/web ini
   /review-dulu:minta-review             tunjukkan screenshot hasil, commit setelah disetujui (otomatis lewat hook)
