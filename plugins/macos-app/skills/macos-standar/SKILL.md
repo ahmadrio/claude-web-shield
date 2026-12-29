@@ -32,12 +32,30 @@ Kalau argumen berisi `cek`, jalankan langkah 1–2 saja dan laporkan.
 
 ## Minimum macOS 26
 
-- SwiftPM: `platforms: [.macOS(.v26)]` (atau `.v27`). Xcode: `MACOSX_DEPLOYMENT_TARGET = 26.0`. `Info.plist`: `LSMinimumSystemVersion` = `26.0`. Ketiganya harus sama.
+- SwiftPM: `platforms: [.macOS(.v26)]` (atau `.v27`), dengan `// swift-tools-version: 6.2` ke atas. Skrip `swiftc`: `-target arm64-apple-macosx26.0`. Xcode: `MACOSX_DEPLOYMENT_TARGET = 26.0`. `Info.plist`: `LSMinimumSystemVersion` = `26.0`. Semua yang dipakai proyek harus sama.
 - Jangan menulis jalur kode untuk macOS 15 ke bawah (`#available(macOS 26, *)` tidak perlu lagi).
 - API macOS 27 dipakai lewat `if #available(macOS 27, *)` dengan padanan untuk 26, kecuali proyeknya memang khusus 27.
 - Arsitektur: arm64 wajib. macOS 26 adalah versi terakhir untuk Mac Intel, jadi build universal hanya kalau penggunanya masih ada yang memakai Intel.
 - **Menaikkan minimum pada aplikasi yang sudah dirilis** memutus update untuk pengguna macOS lama. Sebutkan dampaknya ke user, dan sebutkan versi terakhir yang masih mendukung macOS lama di catatan rilis.
 - Build tanpa Xcode (hanya Command Line Tools): di SDK macOS 27, `@State` adalah macro yang pluginnya hanya ada di Xcode. Pakai SDK 26.x (`xcrun --sdk macosx26.5 --show-sdk-path`) atau simpan state di model `@Observable`.
+
+### Periksa hasil build
+
+Pengaturan yang benar belum tentu sampai ke aplikasinya. Periksa `.app` yang sudah jadi:
+
+```bash
+APP="path/ke/Nama.app"
+plutil -extract LSMinimumSystemVersion raw "$APP/Contents/Info.plist"
+vtool -show-build "$APP/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$APP/Contents/Info.plist")"
+```
+
+| Nilai | Harus | Kalau salah |
+| :- | :- | :- |
+| `LSMinimumSystemVersion` | `26.0` | Aplikasi ditawarkan ke macOS yang tidak bisa menjalankannya, atau sebaliknya |
+| `minos` | `26.0`, sama dengan di atas | Biasanya target hanya dipasang saat compile, belum saat link |
+| `sdk` | `26.0` ke atas | Aplikasi memakai tampilan lama walaupun kodenya sudah benar. Build dengan SDK 26 atau 27 |
+
+Build universal menampilkan nilai untuk tiap arsitektur. Periksa semuanya.
 
 ## Aplikasi lama yang belum sesuai
 

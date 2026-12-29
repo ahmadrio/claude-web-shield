@@ -54,11 +54,13 @@ Semuanya datang sendiri dari `NavigationSplitView` dan `.toolbar`. Saat membuat 
 3. **Isi:** kelompok berjudul. Tiap kelompok satu kartu satu lapis, dengan garis tipis antarbaris. Nama di kiri, angka rata kanan dengan `.monospacedDigit()`.
 4. **Bar aksi:** glass berbentuk kapsul di bawah, dipasang dengan `.safeAreaBar(edge: .bottom)`. Kiri berisi status pilihan, kanan satu tombol `.glassProminent` lengkap dengan jumlahnya.
 
+Bagian bawah jendela bisa tertutup saat jendela digeser melewati tepi layar, dan Apple menyarankan tidak menaruh kontrol penting hanya di sana. Jadi aksi di bar bawah **harus** tersedia juga di menu bar dengan pintasan keyboard.
+
 Bar aksi hanya untuk layar yang punya aksi atas item terpilih. Layar baca dan pengaturan tidak memerlukannya. Pengaturan memakai `Form` + `.formStyle(.grouped)`.
 
 ## Ukuran, warna, dan huruf
 
-- Pakai `.controlSize` dan jarak bawaan sistem. Kontrol buatan sendiri mengikuti tinggi kontrol sistem di sebelahnya.
+- Pakai `.controlSize` dan jarak bawaan sistem. Kontrol buatan sendiri mengikuti tinggi kontrol sistem di sebelahnya. Untuk tata letak buatan sendiri, ikuti skala di [jarak.md](../tata-ulang-ui-mac/references/jarak.md).
 - Sudut di dalam wadah mengikuti wadahnya (`ConcentricRectangle`). Jangan menaruh kotak di dalam kotak.
 - Huruf sistem dan warna semantik (`.primary`, `.secondary`, warna aksen), supaya mode terang dan gelap sama-sama benar.
 - Warna aksen hanya untuk aksi utama, pilihan, dan ikon sidebar.
@@ -70,7 +72,8 @@ Bar aksi hanya untuk layar yang punya aksi atas item terpilih. Layar baca dan pe
 - [ ] Tidak ada glass di atas glass, dan tabel memakai latar biasa.
 - [ ] Hanya satu tombol utama per layar.
 - [ ] Teks bahasa Indonesia dan Inggris tidak terpotong di jendela terkecil.
-- [ ] Baris terakhir tidak tertutup bar aksi.
+- [ ] Baris terakhir tidak tertutup bar aksi, dan aksinya juga ada di menu bar.
+- [ ] Jarak mengikuti skala, tanpa padding ganda.
 - [ ] Screenshot terang dan gelap ditunjukkan ke user sebelum commit (`review-dulu:minta-review`).
 
 Prinsip letak glass dan sudut sebagian diringkas dari [Liquid Glass Design Spec](https://github.com/Duoasa/Liquid-Glass-Design-Spec) (MIT, © 2026 Duoasa).
