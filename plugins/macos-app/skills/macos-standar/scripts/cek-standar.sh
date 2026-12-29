@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # macos-app · cek-standar.sh
 # Periksa apakah proyek aplikasi macOS memenuhi standar: macOS 26+, Liquid Glass, auto-update + auto-install,
-# sertifikat tetap, dan tidak ada kunci di repo. Hanya membaca berkas, jalan di macOS dan Linux.
+# halaman sambutan + tour, sertifikat tetap, dan tidak ada kunci di repo. Hanya membaca berkas, jalan di macOS dan Linux.
 #
 #   cek-standar.sh [folder-proyek]
 #
@@ -101,7 +101,17 @@ if [ "$JENIS" = swift ]; then
   [ -z "$H" ] || periksa "material gaya lama di $(printf '%s\n' "$H" | grep -c .) baris, contoh: $(printf '%s\n' "$H" | head -1 | cut -d: -f1,2)"
 fi
 
-# ---------- 4. sertifikat ----------
+# ---------- 4. sambutan, izin, tour ----------
+echo "Sambutan, izin, dan tour"
+UI=('*.swift' '*.tsx' '*.jsx' '*.ts' '*.js' '*.vue' '*.svelte' '*.html')
+if ada '[Ww]elcome|[Ss]ambutan|[Ss]elamat ?[Dd]atang|[Oo]nboarding' "${UI[@]}"; then lulus "halaman sambutan ditemukan"
+else gagal "belum ada halaman sambutan. Lihat references/sambutan-dan-tour.md"; fi
+if ada 'TipKit|popoverTip|Tour|(^|[^a-z])tour|[Tt]utorial' "${UI[@]}"; then lulus "tour ditemukan"
+else gagal "belum ada tour tombol dan pintasan. Lihat references/sambutan-dan-tour.md"; fi
+ada 'Privacy_AllFiles' "${UI[@]}" && periksa "tautan Privacy_AllFiles tidak didukung lagi mulai macOS 27.3: buka Privacy & Security dan tulis langkahnya"
+ada 'kAXTrustedCheckOptionPrompt' "${UI[@]}" && periksa "kAXTrustedCheckOptionPrompt dilaporkan tidak memunculkan dialog di macOS 27.3: arahkan ke Pengaturan Sistem"
+
+# ---------- 5. sertifikat ----------
 echo "Sertifikat dan rahasia"
 KUNCI="$(git ls-files 2>/dev/null | grep -iE '\.(p12|pfx|key|pem|mobileprovision|keychain(-db)?)$')"
 [ -n "$KUNCI" ] || [ -d .git ] || KUNCI="$(find . -type f \( -iname '*.p12' -o -iname '*.pfx' -o -iname '*.keychain-db' \) -not -path '*/node_modules/*' 2>/dev/null)"
