@@ -25,6 +25,10 @@ let pembaru = PembaruOtomatis(.init(repo: "a/b", awalanBerkas: "App"))
 func siap() { pembaru.alasanMenunggu = { nil }; pembaru.mulai() }
 struct Isi: View { var body: some View { Button("Simpan") {}.buttonStyle(.glassProminent) } }
 S
+cat > "$B/Sources/App/Sambutan.swift" <<'S'
+import TipKit
+struct HalamanSambutan: View { var body: some View { Text("Selamat datang") } }
+S
 cat > "$B/Resources/Info.plist" <<'S'
 <plist version="1.0"><dict><key>LSMinimumSystemVersion</key>
 <string>26.0</string></dict></plist>
@@ -53,6 +57,10 @@ echo x > "$J/kunci.p12"
 K="$(bash "$STD" "$J")"; cek "proyek di bawah standar gagal" 1 "$?"
 cek "macOS 13 ditolak" ya "$(memuat "$K" "macOS 13 ./Package.swift masih di bawah")"
 cek "pembaru tanpa tanda tangan ditolak" ya "$(memuat "$K" "tanpa pemeriksaan tanda tangan")"
+cek "tanpa sambutan ditolak" ya "$(memuat "$K" "belum ada halaman sambutan")"
+cek "tanpa tour ditolak" ya "$(memuat "$K" "belum ada tour")"
+cek "contour dan detour bukan tour" ya "$(echo 'let contour = detour' > "$J/Sources/App/Garis.swift"; memuat "$(bash "$STD" "$J")" "belum ada tour")"
+cek "tautan izin lama diperingatkan" ya "$(echo 'let t = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"' > "$J/Sources/App/Izin.swift"; memuat "$(bash "$STD" "$J")" "Privacy_AllFiles tidak didukung")"
 cek "berkas kunci ketahuan" ya "$(memuat "$K" "kunci.p12")"
 for rg in 0 1; do
   if [ "$rg" -eq 1 ]; then export WEB_SHIELD_NO_RG=1; m="grep"; else unset WEB_SHIELD_NO_RG; m=bawaan; fi

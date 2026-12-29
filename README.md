@@ -24,7 +24,7 @@ Standar untuk setiap aplikasi desktop macOS (ikut terpasang lewat `install.sh`):
 
 | Komponen | Fungsi |
 | :- | :- |
-| `macos-app:macos-standar` | Minimum macOS 26, tampilan Liquid Glass terbaru lewat komponen sistem, auto-update yang memasang dan membuka ulang aplikasi tanpa klik, alur rilis |
+| `macos-app:macos-standar` | Minimum macOS 26, tampilan Liquid Glass terbaru lewat komponen sistem, auto-update yang memasang dan membuka ulang aplikasi tanpa klik, halaman sambutan dan izin, tour tombol dan pintasan, alur rilis |
 | `macos-app:tata-ulang-ui-mac` | Improvisasi UI/UX: menu, tombol, jarak dan padding, alur, form, dialog, teks, serta kondisi kosong dan error yang kurang pas langsung diperbaiki dan dijelaskan. Memastikan minimum macOS 26 sampai ke hasil build. Bertanya dulu sebelum menghapus fitur atau mengubah pengaman |
 | `macos-app:desain-mac-liquid-glass` | Gaya tampilan yang sama untuk semua aplikasi: Liquid Glass agak solid, susunan layar baku, aturan warna dan sudut |
 | `templates/PembaruOtomatis.swift` | Pembaru siap pakai tanpa pustaka luar: cek GitHub Releases, unduh, periksa sertifikat dan versi, tunggu saat aman, tukar, buka lagi |
@@ -267,7 +267,7 @@ plugins/web-shield/
   skills/anti-clone/                   SKILL.md, references/, scripts/ai-bots.sh, scripts/check-ai-block.sh, data/
 guidance/                              standar web-shield untuk plugin security-guidance → ~/.claude/
 plugins/macos-app/
-  skills/macos-standar/                SKILL.md, references/ (auto-update, liquid-glass), templates/PembaruOtomatis.swift, scripts/cek-standar.sh
+  skills/macos-standar/                SKILL.md, references/ (auto-update, liquid-glass, sambutan-dan-tour), templates/PembaruOtomatis.swift, scripts/cek-standar.sh
   skills/tata-ulang-ui-mac/            SKILL.md, references/jarak.md
   skills/desain-mac-liquid-glass/      SKILL.md
   skills/backup-keychain/              SKILL.md, scripts/backup-keychain.sh, scripts/buat-sertifikat.sh

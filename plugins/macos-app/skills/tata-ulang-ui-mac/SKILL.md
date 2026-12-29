@@ -116,6 +116,18 @@ Skala dan caranya ada di [references/jarak.md](references/jarak.md). Baca sebelu
 | Berhasil, tetapi tidak ada tandanya | Tampilkan hasilnya, misalnya ruang yang bertambah |
 | Meminta izin sistem tanpa penjelasan | Jelaskan alasannya dulu, dan beri tombol ke pengaturannya |
 
+### Sambutan, izin, dan tour
+
+Wajib di setiap aplikasi. Aturan lengkapnya di [sambutan-dan-tour.md](../macos-standar/references/sambutan-dan-tour.md).
+
+| Tanda | Tindakan |
+| :- | :- |
+| Tidak ada halaman sambutan | Buat, paling banyak tiga halaman, muncul sekali |
+| Izin wajib yang hilang baru ketahuan saat fiturnya gagal | Periksa saat dibuka, lalu tampilkan halaman izin saja |
+| Tidak ada tour, atau tour tidak bisa dilewati dan diulang | Buat 3–6 langkah, dan sediakan di menu Bantuan |
+| Pintasan keyboard tidak diberitahukan di mana pun | Tampilkan di tooltip, menu, tour, dan daftar pintasan dari satu sumber |
+| Petunjuk izin memakai nama atau langkah macOS lama | Sesuaikan dengan versi macOS pengguna |
+
 Tabel ini titik awal, bukan batas. Masalah lain yang jelas mengganggu tugas pengguna dibenahi dengan cara yang sama.
 
 ## 4. Langsung kerjakan atau tanya dulu
@@ -124,7 +136,7 @@ Tabel ini titik awal, bukan batas. Masalah lain yang jelas mengganggu tugas peng
 
 **Tanya dulu**, satu pertanyaan singkat dengan rekomendasi, kalau perubahannya:
 
-- menghapus fungsi atau layar, atau menambah fitur baru;
+- menghapus fungsi atau layar, atau menambah fitur baru (sambutan, izin, dan tour tidak termasuk, karena memang wajib);
 - mengubah atau melemahkan pengaman, seperti konfirmasi hapus atau mode coba;
 - mengubah pintasan keyboard yang sudah ada;
 - mengubah urutan alur inti;

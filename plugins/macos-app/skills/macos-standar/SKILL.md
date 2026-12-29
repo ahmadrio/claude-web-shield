@@ -1,18 +1,19 @@
 ---
 name: macos-standar
-description: Standar wajib untuk membuat, mengubah, dan merilis aplikasi desktop macOS (Swift, SwiftUI, AppKit, SwiftPM, Xcode, juga Electron/Tauri untuk Mac) - minimum macOS 26, tampilan Liquid Glass terbaru, auto-update yang memasang sendiri tanpa klik, sertifikat tetap, dan cadangan Keychain. Gunakan setiap kali membuat aplikasi Mac baru, menambah layar atau pengaturan, mengubah desain, menyiapkan build/DMG/zip/rilis GitHub, atau saat user menyebut "aplikasi macOS", "auto update", "auto install", "liquid glass", "menu bar app", atau "rilis versi baru".
+description: Standar wajib untuk membuat, mengubah, dan merilis aplikasi desktop macOS (Swift, SwiftUI, AppKit, SwiftPM, Xcode, juga Electron/Tauri untuk Mac) - minimum macOS 26, tampilan Liquid Glass terbaru, auto-update yang memasang sendiri tanpa klik, halaman sambutan dengan pemeriksaan izin, tour dan daftar pintasan, sertifikat tetap, dan cadangan Keychain. Gunakan setiap kali membuat aplikasi Mac baru, menambah layar atau pengaturan, mengubah desain, menyiapkan build/DMG/zip/rilis GitHub, atau saat user menyebut "aplikasi macOS", "auto update", "auto install", "liquid glass", "menu bar app", "welcome page", "onboarding", "tour", "tutorial", "izin akses", atau "rilis versi baru".
 argument-hint: "[cek] [folder-proyek]"
 ---
 
 # Standar aplikasi macOS
 
-Berlaku untuk setiap aplikasi desktop macOS, tanpa menunggu diminta. Empat hal ini wajib ada sebelum aplikasi disebut selesai:
+Berlaku untuk setiap aplikasi desktop macOS, tanpa menunggu diminta. Lima hal ini wajib ada sebelum aplikasi disebut selesai:
 
 | Wajib | Ringkas | Rincian |
 | :- | :- | :- |
 | **macOS 26 ke atas** | Deployment target dan `LSMinimumSystemVersion` ≥ 26.0 | di bawah |
 | **Tampilan terbaru** | Liquid Glass lewat komponen sistem; fitur macOS 27 lewat `#available` | [references/liquid-glass.md](references/liquid-glass.md) |
 | **Auto-update + auto-install** | Aplikasi mengecek, mengunduh, memeriksa, memasang, dan membuka ulang dirinya | [references/auto-update.md](references/auto-update.md) |
+| **Sambutan, izin, dan tour** | Halaman sambutan sekali di awal, izin yang kurang diperbaiki di sana, tour tombol dan pintasan yang bisa diulang | [references/sambutan-dan-tour.md](references/sambutan-dan-tour.md) |
 | **Sertifikat tetap + cadangan** | Satu sertifikat per aplikasi, sudah dicadangkan ke iCloud Drive | skill `macos-app:backup-keychain` |
 
 Skill pendamping: `macos-app:tata-ulang-ui-mac` (menu, alur, dan teks yang kurang pas), `macos-app:desain-mac-liquid-glass` (gaya dan susunan layar), `web-shield:secure-desktop` (keamanan), `kode-error:katalog-error` (nomor error, `--preset macos`), `dev-cleanup:matikan-uji` (tutup aplikasi uji setelah selesai), `impeccable` (kualitas desain).
