@@ -17,6 +17,11 @@
       "description": "Standar aplikasi desktop macOS: minimum macOS 26, Liquid Glass terbaru, penataan ulang UI/UX yang kurang pas, auto-update yang memasang sendiri, dan backup Keychain terenkripsi ke iCloud Drive"
     },
     {
+      "name": "mobile-app",
+      "source": "./plugins/mobile-app",
+      "description": "Standar desain aplikasi Android (Material 3 Expressive) dan iPhone (Liquid Glass): tata letak yang mudah digunakan, gaya tampilan tiap platform, dan audit desain dengan skor serta urutan perbaikan"
+    },
+    {
       "name": "review-dulu",
       "source": "./plugins/review-dulu",
       "description": "Tunjukkan hasil pekerjaan lewat screenshot; commit baru dibuat setelah user menyetujui, kalau tidak Claude mengerjakan revisi"

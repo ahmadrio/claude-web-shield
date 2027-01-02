@@ -1,0 +1,22 @@
+{
+  "name": "mobile-app",
+  "description": "Standar desain aplikasi Android (Material 3 Expressive) dan iPhone (Liquid Glass, iOS 26 dan 27), plus audit desain: skor 10 bagian, kekurangan menurut tingkat keparahan, dan urutan perbaikannya. Untuk Jetpack Compose, SwiftUI, Flutter, dan React Native.",
+  "author": {
+    "name": "Ahmad Rio",
+    "url": "https://github.com/ahmadrio"
+  },
+  "homepage": "https://github.com/ahmadrio/claude-web-shield",
+  "repository": "https://github.com/ahmadrio/claude-web-shield",
+  "license": "MIT",
+  "keywords": [
+    "android",
+    "ios",
+    "iphone",
+    "material-3",
+    "liquid-glass",
+    "jetpack-compose",
+    "swiftui",
+    "ui-ux",
+    "design-audit"
+  ]
+}

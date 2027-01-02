@@ -43,6 +43,20 @@ bash "$B" cek                # semua harus SUDAH
 
 Hasilnya di **iCloud Drive › Backup Keychain**. Lewati plugin ini dengan `WEB_SHIELD_SKIP_MACOS=1`.
 
+### Plugin pendamping: `mobile-app`
+
+Standar desain untuk aplikasi Android dan iPhone, dan cara menilai desain yang sudah jadi (ikut terpasang lewat `install.sh`):
+
+| Komponen | Fungsi |
+| :- | :- |
+| `mobile-app:tata-letak-mobile` | Letak dan alur yang mudah digunakan: zona jempol, menu, form, jarak, dan pola layar siap pakai (beranda, daftar, detail, form, pencarian, pengaturan). Yang kurang pas langsung dibenahi dan dijelaskan |
+| `mobile-app:desain-android` | Tampilan Material 3 Expressive: komponen terbaru dan penggantinya, warna dinamis, mode gelap, layar penuh sampai tepi, gestur kembali, layar lipat dan tablet |
+| `mobile-app:desain-iphone` | Tampilan Liquid Glass iOS 26 dan 27, satu keluarga dengan aplikasi Mac: tab bar, toolbar, sheet, Dynamic Type, haptic, ikon berlapis, iPhone Duo |
+| `mobile-app:audit-desain-mobile` | Menilai desain yang sudah dikerjakan tanpa mengubah kode: skor 10 bagian, kekurangan menurut tingkat keparahan lengkap dengan buktinya, dan apa yang dibenahi dulu |
+| `cek-desain.sh` | Pemeriksa kode: LULUS / GAGAL / PERIKSA untuk Compose, SwiftUI, Flutter, dan React Native |
+
+Urutan kerjanya: **audit → benahi letak → benahi tampilan → audit lagi.** Lewati plugin ini dengan `WEB_SHIELD_SKIP_MOBILE=1`.
+
 ### Plugin pendamping: `review-dulu`
 
 Alurnya: **selesai dikerjakan → screenshot hasil → Anda setuju → commit.** Kalau belum setuju, Claude mengerjakan revisi, lalu mengirim screenshot baru.
@@ -158,7 +172,7 @@ cd claude-web-shield && ./install.sh
 /plugin install kode-error@pace-tools
 ```
 
-Plugin lain di marketplace yang sama: `macos-app`, `review-dulu`, `dev-cleanup`, `bahasa-id`, `e2e-ego`, `dot-tools`. Lalu salin berkas `rules/<nama-plugin>.md` yang dipasang ke `~/.claude/rules/` (Windows: `%USERPROFILE%\.claude\rules\`).
+Plugin lain di marketplace yang sama: `macos-app`, `mobile-app`, `review-dulu`, `dev-cleanup`, `bahasa-id`, `e2e-ego`, `dot-tools`. Lalu salin berkas `rules/<nama-plugin>.md` yang dipasang ke `~/.claude/rules/` (Windows: `%USERPROFILE%\.claude\rules\`).
 
 Plugin resmi `security-guidance` (manual):
 
@@ -213,6 +227,7 @@ bash $S/api-security/scripts/api-scan.sh /path/ke/proyek
 bash $S/api-security/scripts/api-probe.sh https://api.domainanda.com --protected /api/user,/api/orders --rate 30:/api/login
 bash $S/secure-desktop/scripts/scan-desktop.sh /path/ke/proyek    # app macOS/Electron/Tauri
 bash plugins/macos-app/skills/macos-standar/scripts/cek-standar.sh /path/ke/proyek   # standar app macOS
+bash plugins/mobile-app/skills/audit-desain-mobile/scripts/cek-desain.sh /path/ke/proyek   # desain app Android/iPhone/Flutter/RN
 bash plugins/dev-cleanup/scripts/matikan-uji.sh daftar            # proses uji yang masih menyala
 python3 plugins/kode-error/skills/katalog-error/scripts/kode_error.py --root /path/ke/proyek cek
 bash $S/secure-mobile/scripts/scan-mobile.sh /path/ke/proyek      # app Android/iOS/Flutter/RN
@@ -271,6 +286,12 @@ plugins/macos-app/
   skills/tata-ulang-ui-mac/            SKILL.md, references/jarak.md
   skills/desain-mac-liquid-glass/      SKILL.md
   skills/backup-keychain/              SKILL.md, scripts/backup-keychain.sh, scripts/buat-sertifikat.sh
+plugins/mobile-app/
+  skills/tata-letak-mobile/            SKILL.md, references/pola-layar.md
+  skills/desain-android/               SKILL.md, references/komponen-material3.md
+  skills/desain-iphone/                SKILL.md, references/liquid-glass-ios.md
+  skills/audit-desain-mobile/          SKILL.md, references/rubrik.md, scripts/cek-desain.sh
+  references/                          dipakai bersama: sambutan-izin-tour.md, lintas-platform.md
 plugins/review-dulu/
   hooks/hooks.json, scripts/review.sh, skills/minta-review/SKILL.md
 plugins/dev-cleanup/

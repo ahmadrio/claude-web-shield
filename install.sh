@@ -6,8 +6,8 @@
 #
 # Yang dilakukan:
 #   1. menambahkan marketplace "pace-tools" dari GitHub (atau memperbaruinya)
-#   2. memasang / memperbarui plugin web-shield, macos-app, review-dulu, dev-cleanup, kode-error,
-#      bahasa-id, e2e-ego, dan dot-tools (scope user = semua proyek)
+#   2. memasang / memperbarui plugin web-shield, macos-app, mobile-app, review-dulu, dev-cleanup,
+#      kode-error, bahasa-id, e2e-ego, dan dot-tools (scope user = semua proyek)
 #   3. memasang plugin resmi Anthropic security-guidance (review keamanan otomatis tiap edit,
 #      tiap akhir giliran, dan tiap commit Claude), lalu mengisinya dengan standar web-shield:
 #        ~/.claude/claude-security-guidance.md   panduan untuk reviewer model
@@ -19,6 +19,7 @@
 # Opsi (environment variable):
 #   WEB_SHIELD_SKIP_GUIDANCE=1   lewati langkah 3 (tidak memasang security-guidance)
 #   WEB_SHIELD_SKIP_MACOS=1      jangan pasang plugin macos-app (standar aplikasi macOS, backup Keychain)
+#   WEB_SHIELD_SKIP_MOBILE=1     jangan pasang plugin mobile-app (desain dan audit aplikasi Android/iPhone)
 #   WEB_SHIELD_SKIP_REVIEW=1     jangan pasang plugin review-dulu (screenshot dan persetujuan sebelum commit)
 #   WEB_SHIELD_SKIP_CLEANUP=1    jangan pasang plugin dev-cleanup (matikan aplikasi/service uji)
 #   WEB_SHIELD_SKIP_KODE=1       jangan pasang plugin kode-error (nomor dan deskripsi error)
@@ -71,7 +72,7 @@ install_file() {
   fetch "$1" "$tmp"
   mkdir -p "$(dirname "$2")"
   if [ -f "$2" ] && ! cmp -s "$tmp" "$2"; then
-    if ! grep -Eq 'web[-_]shield|bahasa-id|e2e-ego|dot-tools|macos-app|review-dulu|dev-cleanup|kode-error' "$2" 2>/dev/null; then
+    if ! grep -Eq 'web[-_]shield|bahasa-id|e2e-ego|dot-tools|macos-app|mobile-app|review-dulu|dev-cleanup|kode-error' "$2" 2>/dev/null; then
       cp "$2" "$2.bak.$(date +%Y%m%d%H%M%S)"
       note "File lama $2 bukan buatan installer ini, disalin ke $2.bak.* sebelum diganti."
     fi
@@ -89,6 +90,7 @@ fi
 
 PLUGINS="$PLUGIN"
 [ -z "${WEB_SHIELD_SKIP_MACOS:-}" ] && PLUGINS="$PLUGINS macos-app"
+[ -z "${WEB_SHIELD_SKIP_MOBILE:-}" ] && PLUGINS="$PLUGINS mobile-app"
 [ -z "${WEB_SHIELD_SKIP_REVIEW:-}" ] && PLUGINS="$PLUGINS review-dulu"
 [ -z "${WEB_SHIELD_SKIP_CLEANUP:-}" ] && PLUGINS="$PLUGINS dev-cleanup"
 [ -z "${WEB_SHIELD_SKIP_KODE:-}" ] && PLUGINS="$PLUGINS kode-error"
@@ -177,6 +179,7 @@ fi
 say "Aturan global"
 install_file rules/web-shield.md "$CLAUDE_DIR/rules/web-shield.md"
 [ -z "${WEB_SHIELD_SKIP_MACOS:-}" ] && install_file rules/macos-app.md "$CLAUDE_DIR/rules/macos-app.md"
+[ -z "${WEB_SHIELD_SKIP_MOBILE:-}" ] && install_file rules/mobile-app.md "$CLAUDE_DIR/rules/mobile-app.md"
 [ -z "${WEB_SHIELD_SKIP_REVIEW:-}" ] && install_file rules/review-dulu.md "$CLAUDE_DIR/rules/review-dulu.md"
 [ -z "${WEB_SHIELD_SKIP_CLEANUP:-}" ] && install_file rules/dev-cleanup.md "$CLAUDE_DIR/rules/dev-cleanup.md"
 [ -z "${WEB_SHIELD_SKIP_KODE:-}" ] && install_file rules/kode-error.md "$CLAUDE_DIR/rules/kode-error.md"
@@ -195,6 +198,10 @@ Selesai. Buka sesi Claude Code baru (atau jalankan /reload-plugins), lalu coba:
   /macos-app:tata-ulang-ui-mac          benahi menu, tombol, alur, dan teks aplikasi Mac yang kurang pas
   /macos-app:desain-mac-liquid-glass    samakan tampilan aplikasi Mac: Liquid Glass agak solid
   /macos-app:backup-keychain cek        sertifikat aplikasi sudah dicadangkan ke iCloud Drive?
+  /mobile-app:audit-desain-mobile       nilai desain aplikasi Android/iPhone: skor, kekurangan, urutan perbaikan
+  /mobile-app:tata-letak-mobile         benahi letak tombol, menu, form, dan alur aplikasi mobile
+  /mobile-app:desain-android            tampilan Android: Material 3 Expressive
+  /mobile-app:desain-iphone             tampilan iPhone: Liquid Glass agak solid
   /kode-error:katalog-error init        nomor dan deskripsi error untuk aplikasi/web ini
   /review-dulu:minta-review             tunjukkan screenshot hasil, commit setelah disetujui (otomatis lewat hook)
   /dev-cleanup:matikan-uji              matikan aplikasi/web/service uji (juga otomatis lewat hook)
